@@ -1,0 +1,7 @@
+A=Rnd(1000)
+Print A
+Print Rnd(0)
+B=Rnd(1000)
+Print B
+Print Rnd(-1)
+Wait Key

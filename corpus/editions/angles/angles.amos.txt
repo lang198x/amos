@@ -1,0 +1,8 @@
+Print Sin(90)
+Print Atan(1)
+Degree
+Print Sin(90)
+Print Atan(1)
+Radian
+Print Sin(90)
+Wait Key

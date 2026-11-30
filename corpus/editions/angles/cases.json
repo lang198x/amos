@@ -1,0 +1,226 @@
+{
+  "observation_date": "2026-11-30",
+  "question": "https://github.com/stevehill1981/198x/issues/173",
+  "scope": "Typed-source trials of these two authored probes only. No native file import, complete edition qualification or CLI profile change. Programs stop at Wait Key; End is not reached.",
+  "emulator": {
+    "release": "0.46.2",
+    "source_tag": "v0.46.2",
+    "source": "d57ba23fafe0e28acb414c3ccc43fa040fd90243",
+    "distribution": "Homebrew emu198x/tap bottle",
+    "sha256": "41d4d23357f266b7f82666127f5c91ac4600a9d68a904c5f0fc6814aabef8e1f"
+  },
+  "environments": {
+    "creator": {
+      "identity_record": "corpus/opening/profiles/creator-1.1.json",
+      "identity_record_sha256": "0e6664ad00f10c3782d7dd75d7f3a98fe84a5872e9d0a1d3eebf17427958c1d1",
+      "banner": "AMOS The Creator V 1.1",
+      "identity_capture": {
+        "file": "captures/creator/identity.png",
+        "sha256": "29be3b9bf4beb29e2411b7eed3dd9e014136d7c21efbe21b82774b833e974599",
+        "visually_inspected": true
+      },
+      "machine": "PAL A500 with A501; 512 KiB chip RAM and 512 KiB slow RAM",
+      "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+      "runtime_media_sha256": "c9045afa08d662c9a2aebd648f613658d55572ced761af1a08b0fc7c8bff2247",
+      "boot_run_frames": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "dismiss": {
+        "key": "space",
+        "hold_frames": 3,
+        "run_frames": 150
+      },
+      "blank_editor_capture": {
+        "file": "captures/creator/blank-editor.png",
+        "sha256": "2997797c7031383abf86e6ab92ba1bc0932c980d3c96c1caad71574585f77c03",
+        "visually_inspected": true
+      },
+      "blank_editor_snapshot_sha256": "7b791313753966a13facaa09bb6a2b0dd22c88213b5f4fbabc57e5fcbd64a935",
+      "media_unchanged": true
+    },
+    "pro": {
+      "identity_record": "corpus/opening/profiles/pro-2.00.json",
+      "identity_record_sha256": "7e4fa7fc4afe76cfe77e91adc23b82f1c0c953fe566fa943a08c5d48f0ae0eb4",
+      "banner": "AMOS Professional Version 2.00",
+      "identity_capture": null,
+      "identity_capture_withheld": "The banner capture shows registration details, so it is not published.",
+      "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+      "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+      "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+      "boot_run_frames": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "dismiss": {
+        "key": "Return",
+        "hold_frames": 3,
+        "run_frames": 30
+      },
+      "blank_editor_capture": {
+        "file": "captures/pro/blank-editor.png",
+        "sha256": "fb12319e6f3513659bcd6818ec616689f05c9d53a97aef39a5f340fbbd6515d7",
+        "visually_inspected": true
+      },
+      "blank_editor_snapshot_sha256": "2b42c97f5ccf9cdd0fae87035b3805529b7228b1b4899e50572f68a7e14473d4",
+      "media_unchanged": true
+    }
+  },
+  "input_method": {
+    "keymap": "US chords; neither source contains a quote",
+    "type_chunk_characters": 30,
+    "type_hold_frames": 3,
+    "type_settle_frames": 30,
+    "run_key": "f1",
+    "run_hold_frames": 3,
+    "run_frames": 100,
+    "process_timeout_seconds": 50
+  },
+  "cases": [
+    {
+      "edition": "pro",
+      "case": "angles",
+      "source": "angles.amos.txt",
+      "source_sha256": "c6a385ac7eb7db6d6dea50b2c768ff806972b8de4fbeb29274da824e3f8af334",
+      "expected_if_manual_holds": {
+        "manual_default": "radians",
+        "radians_rows": [
+          "about 0.894",
+          "about 0.785",
+          "about 0.894"
+        ],
+        "degree_rows": [
+          "1",
+          "45"
+        ]
+      },
+      "observed_rows": [
+        "0.893999",
+        "0.7853981",
+        "1",
+        "45",
+        "0.893999"
+      ],
+      "captures": {
+        "editor": {
+          "file": "captures/pro/angles-editor.png",
+          "sha256": "c484105c4b34310dcc7f3cd47239a43b3ba4c5aba98a64428f8da46ccf0d3a10",
+          "visually_inspected": true
+        },
+        "result": {
+          "file": "captures/pro/angles-result.png",
+          "sha256": "9d7594b452465a53e7a3bbbdd782db10cdbc71871ebf96da071a57194b828159",
+          "visually_inspected": true,
+          "note": "The pointer overlaps the first digit of rows 1 and 2."
+        }
+      }
+    },
+    {
+      "edition": "creator",
+      "case": "angles",
+      "source": "angles.amos.txt",
+      "source_sha256": "c6a385ac7eb7db6d6dea50b2c768ff806972b8de4fbeb29274da824e3f8af334",
+      "expected_if_manual_holds": {
+        "manual_default": "radians",
+        "radians_rows": [
+          "about 0.894",
+          "about 0.785",
+          "about 0.894"
+        ],
+        "degree_rows": [
+          "1",
+          "45"
+        ]
+      },
+      "observed_rows": [
+        "0.893999",
+        "0.7853981",
+        "1",
+        "45",
+        "0.893999"
+      ],
+      "observed_after_frames": 300,
+      "captures": {
+        "editor": {
+          "file": "captures/creator/angles-editor.png",
+          "sha256": "da820187ad83224db4326bdb5b1bf58e1616408f5a83b376b9f21274e4cef5a6",
+          "visually_inspected": true
+        },
+        "after_100": {
+          "file": "captures/creator/angles-after-100.png",
+          "sha256": "4b43fedb1151e108cbc16aa29969bdaa6ce3d65b172445e78b90725c4ecd4035",
+          "visually_inspected": true,
+          "note": "Output screen open, no rows printed yet."
+        },
+        "result": {
+          "file": "captures/creator/angles-after-300.png",
+          "sha256": "9e89ff5dfce5573e7b0b8cd4bf7428086e291021e13a1976332f5a1075969db5",
+          "visually_inspected": true,
+          "note": "The pointer overlaps the first digit of rows 1 and 2."
+        },
+        "after_1500": {
+          "file": "captures/creator/angles-after-1500.png",
+          "sha256": "cea6375e1ac296e66df0861223b0324b8cc3a68b35c2734fbafa4c665cbac103",
+          "visually_inspected": true,
+          "note": "Same five rows; only the text cursor differs."
+        }
+      }
+    },
+    {
+      "edition": "pro",
+      "case": "rnd-last",
+      "source": "rnd-last.amos.txt",
+      "source_sha256": "5cd6291d3316f53b51aeeeaf9acabae9b3415e41a6df055c8c95d01e6d396e65",
+      "manual": "Professional: Rnd(0) returns the last random value.",
+      "observed_rows": {
+        "A": "406",
+        "Rnd(0)": "406",
+        "B": "103",
+        "Rnd(-1)": "0"
+      },
+      "captures": {
+        "editor": {
+          "file": "captures/pro/rnd-last-editor.png",
+          "sha256": "65d9b4da2850fed7b3dce7ac0848022d10607b73a8eb6ef9ed7b5eae0279b1f1",
+          "visually_inspected": true
+        },
+        "result": {
+          "file": "captures/pro/rnd-last-result.png",
+          "sha256": "b5f5336bff601191b57212667204f9fcf37c607cba3d9e9c1ee31b11f71b45f2",
+          "visually_inspected": true,
+          "note": "The pointer overlaps the top of the first digit of rows 1 and 2."
+        }
+      }
+    },
+    {
+      "edition": "creator",
+      "case": "rnd-last",
+      "source": "rnd-last.amos.txt",
+      "source_sha256": "5cd6291d3316f53b51aeeeaf9acabae9b3415e41a6df055c8c95d01e6d396e65",
+      "manual": "Creator: a negative argument returns the last value produced.",
+      "observed_rows": {
+        "A": "297",
+        "Rnd(0)": "297",
+        "B": "940",
+        "Rnd(-1)": "0"
+      },
+      "captures": {
+        "editor": {
+          "file": "captures/creator/rnd-last-editor.png",
+          "sha256": "1945628deced6d898d51180d3b9ce2e32bd2c5e339777b7bd7f6e090499fb332",
+          "visually_inspected": true
+        },
+        "result": {
+          "file": "captures/creator/rnd-last-result.png",
+          "sha256": "6ca8f49c0a44bcfa851fc0caaa1dc7730019ffea4163d5d3b9c8679dcefe3c99",
+          "visually_inspected": true,
+          "note": "The pointer overlaps the top of the first digit of rows 1 and 2."
+        }
+      }
+    }
+  ]
+}
