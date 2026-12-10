@@ -11,7 +11,7 @@ There is no family implementation whose code and history can graduate.
 
 For this crate only, override the Format198x instruction “A format crate is
 not started here” and the normal bootstrap route in the
-[family graduation decision](https://github.com/stevehill1981/198x/blob/a0fe6457e29e7d9068aa2eb1aa7c163285cb851c/decisions/formats-graduate-to-their-own-projects.md).
+family graduation decision (the umbrella's decision *A format graduates out of the project that first needed it*, private).
 The reason is narrow: our producer is outside the family, our consumer is known,
 and the agreed Lang198x boundary forbids a private native codec. Building one
 there just to move it would add work without changing who owns the contract.
