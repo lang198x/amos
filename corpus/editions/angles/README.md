@@ -5,7 +5,7 @@ degrees and `Radian` switches them back. Both also return the last random value
 for `Rnd(0)` and print 0 for `Rnd(-1)`. The angle result matches both manuals.
 The `Rnd(-1)` result matches the Professional manual but not the Creator
 manual's description of a negative argument. These runs answer the open items
-in the umbrella issue #173 (private).
+in private 198x issue #173.
 
 ## What each edition printed
 

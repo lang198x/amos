@@ -46,7 +46,7 @@ These are responsibilities, not adopted Rust types or methods.
 
 The [Format198x instructions](https://github.com/format198x/format198x/blob/5cba1383852c44ebe18088e328da9ba7c7971752/AGENTS.md)
 say: “A format crate is not started here.” The normal
-graduation rule (the umbrella's decision *A format graduates out of the project that first needed it*, private)
+graduation rule (the 198x family's decision *A format graduates out of the project that first needed it*, private)
 moves an existing format implementation with its history and spec. We have no
 AMOS implementation to move. Issue #4 also rules out a codec inside Lang198x.
 We must settle this before creating one, rather than silently choosing a repo.
