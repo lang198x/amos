@@ -17,7 +17,8 @@ a whole-language percentage. Separate inventories cover 14 embedded menu forms,
 The held source is the 1992 **AMOS Professional User Guide** retypeset extract,
 `amos-pro-user-guide-1992-croucher-hill.txt`, SHA-256
 `b0bf946502ad3ce6534e13d620dd5c017f8f6a6cd7a4c4f99ced87b1d925715c`.
-It is held in the umbrella's `reference/by-system/commodore-amiga/` library;
+The extract comes from the Amiga Source Code Preservation project
+(<https://gitlab.com/amigasourcecodepreservation/amos-classic-documentation>);
 [provenance](provenance.md) and the
 [inventory source record](../specifications/manual-core/source.json) identify it.
 Line references below count newline characters, preserving the extract's formfeeds.
