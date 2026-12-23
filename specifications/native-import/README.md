@@ -42,7 +42,12 @@ places token bytes and listing at the format boundary. Lang198x keeps the typed
 AST. We should use that precedent, with no shared AST or second parser.
 These are responsibilities, not adopted Rust types or methods.
 
-## Placement needs a decision before code
+## Placement, decided on 2026-12-23
+
+The reader starts in Format198x as `format198x-commodore-amiga-amos`, with
+Lang198x as its first consumer. New formats may now start there without
+graduating from another project. What follows is the case as it was put before
+that decision.
 
 The [Format198x instructions](https://github.com/format198x/format198x/blob/5cba1383852c44ebe18088e328da9ba7c7971752/AGENTS.md)
 say: “A format crate is not started here.” The normal
@@ -59,17 +64,15 @@ The proposed crate name is `format198x-commodore-amiga-amos`.
 
 The alternative is to keep the design pending until an existing implementation
 can meet the normal graduation route. Creating a private Lang198x codec would
-conflict with the agreed boundary and is not proposed. No exception or crate is
-adopted here; approval of this proposal must settle that placement.
+conflict with the agreed boundary and is not proposed.
 
 ## Read the design
 
 - [Evidence](evidence.md): headers, token records, source limits and open questions.
 - [Read contract](read-contract.md): raw bytes, unknown forms, encoding and maps.
 - [Qualification](qualification.md): fixtures, negative controls and staged delivery.
-- [Placement decision draft](placement-decision-draft.md): the exact proposed exception.
+- [Placement decision](placement-decision-draft.md): what was approved, and its limits.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
-The next implementation step is the envelope reader only, after scope and
-placement approval. Native writing, compilation, execution, bank decoding,
+The next implementation step is a small plan for the envelope reader only. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.

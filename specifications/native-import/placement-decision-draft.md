@@ -1,7 +1,11 @@
-# Draft: start the native AMOS reader in Format198x
+# Start the native AMOS reader in Format198x
 
-**Status:** Proposed, not adopted. Move this record to Format198x's decisions
-folder only after approval. It grants no permission to implement the codec yet.
+**Status:** Approved on 2026-12-23. This record moves to Format198x's decisions
+folder with the first code. A small implementation plan comes first.
+
+The approval went further than the exception proposed below: any new format
+may now start in Format198x, so this crate no longer needs one of its own. The
+reasons and limits still stand.
 
 ## Proposed exception
 
