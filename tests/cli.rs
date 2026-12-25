@@ -74,3 +74,52 @@ fn cli_checks_the_same_perfect_ten_fragment_as_the_library()
     assert!(String::from_utf8_lossy(&output.stdout).contains("1 statements"));
     Ok(())
 }
+
+/// Runs `inspect` on a file holding `bytes`, which are written by hand here.
+fn inspect(name: &str, bytes: &[u8]) -> Result<std::process::Output, Box<dyn std::error::Error>> {
+    let path = std::env::temp_dir().join(format!("lang198x-amos-{}-{name}", std::process::id()));
+    std::fs::write(&path, bytes)?;
+    let output = command().arg("inspect").arg(&path).output();
+    let after = std::fs::read(&path);
+    std::fs::remove_file(&path)?;
+    assert_eq!(after?, bytes, "inspect changed the file");
+    Ok(output?)
+}
+
+#[test]
+fn inspect_names_the_parts_of_a_saved_program() -> Result<(), Box<dyn std::error::Error>> {
+    let basic = inspect(
+        "basic",
+        b"AMOS Basic V1.3 \0\0\0\x04\x01\x01\x01\x01AmBs\0\0",
+    )?;
+    assert_eq!(basic.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(basic.stdout)?.lines().collect::<Vec<_>>(),
+        [
+            "family: AMOS Basic (not the edition that saved it)",
+            "header: 0..16, \"AMOS Basic V1.3 \"",
+            "program: 20..24, 4 bytes, tokens not read",
+            "banks: 24..30, 6 bytes, not checked",
+        ]
+    );
+    let pro = inspect("pro", b"AMOS Pro101V\0\0\0\0\0\0\0\0")?;
+    let text = String::from_utf8(pro.stdout)?;
+    assert!(text.contains(r#""AMOS Pro101V\x00\x00\x00\x00""#), "{text}");
+    assert!(text.contains("program: 20..20, 0 bytes"), "{text}");
+    Ok(())
+}
+
+#[test]
+fn inspect_refuses_what_it_cannot_split() -> Result<(), Box<dyn std::error::Error>> {
+    let short = inspect("short", b"AMOS Basic V1.3 \0\0\0\x04\x01\x01")?;
+    assert_eq!(short.status.code(), Some(1));
+    assert!(short.stdout.is_empty());
+    assert!(String::from_utf8(short.stderr)?.contains("cut short"));
+    let text = inspect("text", b"Print \"Hello\"\n")?;
+    assert_eq!(text.status.code(), Some(1));
+    assert!(String::from_utf8(text.stderr)?.contains("not a saved AMOS program"));
+    let missing = command().args(["inspect", "no-such-file.AMOS"]).status()?;
+    assert_eq!(missing.code(), Some(64));
+    assert_eq!(command().arg("inspect").status()?.code(), Some(64));
+    Ok(())
+}

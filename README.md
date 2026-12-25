@@ -10,7 +10,8 @@ states the tested scope and remaining limits.
 
 This is a bounded implementation. It builds an abstract syntax tree (AST),
 which groups source into parts such as assignments and conditions. It keeps
-every source token and its byte range. It does not yet read/write native `.AMOS` files,
+every source token and its byte range. It can show the parts of a native `.AMOS`
+file, but does not yet read the program inside one. It does not write native files,
 compile programs or provide an LSP server. [Coverage](docs/coverage.md) names the
 supported forms and result meanings; [provenance](docs/provenance.md) records
 manual sources and original-runtime observations.
@@ -38,6 +39,25 @@ native runtime compatibility. Unsupported statements, unresolved statement calls
 unknown profiles cannot pass silently. The library exposes `parse` and `check`
 with typed statements, tokens and byte spans. Each implemented instruction lives
 in its own small Rust module under `src/instructions/`.
+
+## Look inside a saved program
+
+AMOS saves programs as tokens, not text. `inspect` shows the parts of such a
+file. This command is newer than the 0.1.0 release, so run it from a source checkout:
+
+```sh
+cargo run -- inspect Example.AMOS
+```
+
+```text
+family: AMOS Basic (not the edition that saved it)
+header: 0..16, "AMOS Basic V1.3 "
+program: 20..24, 4 bytes, tokens not read
+banks: 24..30, 6 bytes, not checked
+```
+
+It reads one file and never changes it. It does not list or check the program.
+A file that is not an AMOS program, or that has been cut short, exits with 1.
 
 ## Highlight a listing
 

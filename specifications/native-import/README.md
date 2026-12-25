@@ -5,8 +5,9 @@ byte. Start with a file inspector, then connect complete text projections to
 the existing parser. Keep a native file's layout, readable text and language
 analysis as three distinct results. None proves that a program will run.
 
-This is a proposal for review. No codec, dependency, public API or editor file
-association is added by this specification. It follows the
+The first of the [four stages](qualification.md) is built: Format198x's reader splits a file into
+its header, program and banks, and `lang198x-amos inspect` shows them. The rest
+is still a proposal. It follows the
 [three-edition trials](../../corpus/editions/perfect-ten/README.md), which test
 typed text, and the earlier
 [Easy Save/Load trial](../../corpus/editions/save-load/easy/README.md).
@@ -71,8 +72,8 @@ conflict with the agreed boundary and is not proposed.
 - [Evidence](evidence.md): headers, token records, source limits and open questions.
 - [Read contract](read-contract.md): raw bytes, unknown forms, encoding and maps.
 - [Qualification](qualification.md): fixtures, negative controls and staged delivery.
-- [Placement decision](placement-decision-draft.md): what was approved, and its limits.
+- [Placement decision](https://github.com/format198x/format198x/blob/main/decisions/commodore-amiga-amos.md): kept in Format198x, with the reader.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
-The next implementation step is a small plan for the envelope reader only. Native writing, compilation, execution, bank decoding,
+The next step is a plan for reading the program's lines and tokens. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.

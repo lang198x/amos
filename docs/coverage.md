@@ -52,7 +52,11 @@ place. An unsupported form is not, on that basis alone, invalid AMOS.
 | 3 | Unknown profile |
 | 64 | Usage or input error |
 
-A profile must be explicit. The only enabled CLI profile is
+`inspect` takes a saved program, not a listing, and needs no profile. It exits
+with 0 when it can split the file, 1 when it cannot, and 64 when it cannot read
+it. A 0 says nothing about the program inside.
+
+For `check`, a profile must be explicit. The only enabled CLI profile is
 `amos-pro-2.00-observed`. Unknown releases do not default to it. Separate native
 trials cover Cls and the Perfect 10 block in Creator 1.1, Easy 1.01 and Pro 2.00. They do not enable CLI profiles or
 qualify other forms, revisions or extensions. See the
