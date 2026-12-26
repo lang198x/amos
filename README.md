@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.3.0**, separate from the highlighting
+The Rust parser preview is version **0.4.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.3.0 --locked`, or add
-`lang198x-amos = "0.3.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.3.0.md)
+`cargo install lang198x-amos --version 0.4.0 --locked`, or add
+`lang198x-amos = "0.4.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.4.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -83,9 +83,9 @@ Example.AMOS: line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wai
 ```
 
 The line and column are in the listing, and the byte is in the saved file. Each
-kind of report appears once, where it first happens. The parser knows only the
-[few forms](docs/coverage.md) that it knows in a text listing, so expect
-`unsupported` reports for most real programs.
+kind of report appears once, where it first happens. The parser reads
+[expressions, assignments, `Print` and `If`](docs/coverage.md), but few other
+commands, so expect `unsupported` reports for most real programs.
 
 To see the parts:
 
@@ -288,10 +288,10 @@ See the [Interface inventory and limits](https://github.com/lang198x/amos/blob/m
 
 ## Verify source analysis
 
-Current source also parses the approved [Perfect 10 slice](docs/coverage.md):
-named assignments, literals/names, unary minus, and equality in multiline
-If / End If. Else, nesting, arithmetic, arrays and inline If stay unsupported.
-This adds host analysis only; profiles and native compatibility are unchanged.
+The parser reads [expressions, assignments, `Print` and `If`](docs/coverage.md) by
+AMOS's own rules, which differ from most languages. [Trials in all three
+editions](corpus/editions/expressions/README.md) gave the results it expects.
+Labels, procedures and most commands stay unsupported.
 
 See the [testing guide](https://github.com/lang198x/amos/blob/main/docs/testing.md) for fixture checks, generated property
 tests and a bounded fuzz run. These checks test the host parser; native trials

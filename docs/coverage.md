@@ -5,22 +5,30 @@ parser to inspect the small set of forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.3.0; the table below describes current source,
-including the [Perfect 10 block](../decisions/perfect-ten-parser-slice.md).
+four grammars. Rust is 0.4.0; the table below describes current source,
+including [expressions](../specifications/native-import/expressions.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
 ## Forms the parser understands
 
 | Form | Current limit |
 | --- | --- |
-| `Cls` | No argument, or one unsigned decimal literal. |
-| `Print` | Exactly one string literal. |
+| Expressions | Numbers, strings, variables, array items, functions, `Fn`, brackets and every operator. |
+| Assignment | To a variable, an array item, or a reserved variable such as `X Mouse`. `Menu$` takes up to four strings. |
+| `If` | Both forms: up to `End If`, and with `Then` on one line. `Else`, `Else If` and nesting. |
+| `Print` and `Print #` | Any values, with `,` and `;`, and `Using`. |
+| `Cls` | No argument, or a colour. Not the form for part of a screen. |
 | `Wait Key` and `End` | No arguments. |
-| Named assignment | An integer, string or name; one unary minus is allowed. |
-| Multiline `If` / `End If` | One equality test and a body of supported statements. |
 
-Else, nested If, arithmetic, arrays and inline If remain unsupported. The
-parser keeps their source. It does not run code, resolve names or check types.
+Other commands, labels and procedure calls remain unsupported. The parser keeps
+their source. It does not run code, resolve names, check types or count the
+arguments of a function.
+
+**AMOS has its own order of arithmetic.** Every operator has its own priority, so
+`7*3/2` is `7*(3/2)` and gives 7. [All three editions agree](../corpus/editions/expressions/README.md).
+The parser also splits words as AMOS's editor does: a command needs no space
+around it, and `PRINTER` is `Print` and a variable called `ER`.
+
 See the [source tests](testing.md) and [native evidence](verification.md).
 
 Commands ignore case. The parser accepts spaces, tabs, blank lines and colon
@@ -33,17 +41,17 @@ Empty colon statements remain unsupported.
 
 `SupportedStructure` means the parser knows each form in the listing. It does
 not check value ranges, types, palette limits or whether execution will finish.
-Large integers keep their text without being forced into a host integer type.
+A whole number that AMOS cannot hold is unsupported, because AMOS drops its digits.
 A success does not show that another AMOS edition accepts the code.
 
-`Unsupported` means a form falls outside this parser. For example, native AMOS
-accepts `Print 2`, but this parser does not yet support it. An unknown call such
-as `Prit` may be a procedure or extension name. It stays unresolved. We do not
+`Unsupported` means a form falls outside this parser. For example, AMOS accepts
+`Wait 50`, but this parser does not yet support it. An unknown call such as
+`Prit` may be a procedure. It stays unresolved. We do not
 label it a typo without more evidence. Any unsupported form prevents success.
 
 `Invalid` means text breaks a rule that this parser checks. Examples include an
-open string, a missing assignment value, or a missing `If`
-operand. An unsupported form is not, on that basis alone, invalid AMOS.
+open string, a missing value, an `If` without its `End If`, or something left over
+at the end of a statement. An unsupported form is not, on that basis alone, invalid AMOS.
 
 | CLI exit | Meaning |
 | --- | --- |
@@ -69,6 +77,9 @@ with a count, and exits as `check` does for text, with these additions:
   or is not an AMOS program.
 - It exits with 2 if any part has no text. That program never passes.
 
+It splits words as they were saved, not as they would be typed now. `MONITOR` is a
+variable in a program from AMOS The Creator, but a command in AMOS Professional.
+
 An edition means one release: Easy AMOS 1.01, AMOS The Creator 1.1 or AMOS
 Professional 2.00. Another release, such as AMOS 1.3, can have commands that
 `check` calls missing.
@@ -83,8 +94,8 @@ qualify other forms, revisions or extensions. See the
 
 The parser keeps all UTF-8 source bytes, tokens, spaces and comments. Typed
 nodes refer to byte ranges whose start is included and end is excluded.
-Recovery uses line and colon boundaries; unsupported blocks keep their full
-range. This lets tools show source without silently dropping unknown code.
+Recovery uses line and colon boundaries. What does not fit goes in an `ERROR`
+node. This lets tools show source without silently dropping unknown code.
 
 LF, CRLF and CR end lines. Errors use one-based line and column numbers.
 Columns count Unicode scalar values, with each tab counting as one. These are

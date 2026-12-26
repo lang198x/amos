@@ -1,6 +1,6 @@
 use lang198x_syntax::{DiagnosticKind, Parse};
 
-use crate::{ParseError, parse};
+use crate::{Edition, ParseError, parse};
 
 /// Explicit release/component selection. Unknown selections never pass a check.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,7 +44,7 @@ pub struct Checked {
 ///
 /// As for [`parse`].
 pub fn check(source: &str, profile: &Profile<'_>) -> Result<Checked, ParseError> {
-    let parse = parse(source)?;
+    let parse = parse(source, Edition::AmosPro)?;
     let mut found = parse.diagnostics().iter();
     let status = if found.any(|finding| finding.kind() == DiagnosticKind::Invalid) {
         CheckStatus::Invalid

@@ -10,14 +10,14 @@ more edition trials and native import design. Blitz follows AMOS. Track the work
 | Editions and releases | Seven forms are compared across three manuals. Separate native trials cover four Cls cases each in Creator 1.1, Easy 1.01 and Professional 2.00. The Perfect 10 block also passes both branches and two malformed controls in all three. Other forms and revisions remain open. | [#1](https://github.com/lang198x/amos/issues/1) |
 | Bare Cls disagreement | Resolved for the three tested revisions: bare Cls follows paper colour; explicit Cls 0 clears to black. Creator 1.1 contradicts its manual. The origin of that wording is unknown. | [#2](https://github.com/lang198x/amos/issues/2), closed |
 | Native Easy Save/Load | One 56-byte program saved, loaded and ran in a fresh Easy editor. FS-UAE independently produced the same program and bitmap bytes. Format198x 0.3.4 fixes the checker's bitmap policy. Both Build198x 0.2.13 releases are published; downloaded Mac binaries pass nine unchanged images and five corruption controls. | [#6](https://github.com/lang198x/amos/issues/6), closed |
-| Useful parser slice | Approved: Bank or Risk lines 128–132, named assignments, literals/names, unary minus and equality in multiline If / End If. Current source implements that slice with generated tests and fuzzing; broader forms stay unsupported. | [#3](https://github.com/lang198x/amos/issues/3), closed |
-| Native AMOS import | [Read-only design](../specifications/native-import/README.md) prepared with pinned source evidence, unknown-byte retention, maps and fixture gates. The reader starts in Format198x, decided on 2026-12-23; `format198x-commodore-amiga-amos` splits a file into its parts and lists the program, `inspect` and `list` show the results, and `check --edition` reads them with the parser. Trials in all three editions passed. A parser that knows more of the language is [next](../specifications/native-import/analysis.md). | [#4](https://github.com/lang198x/amos/issues/4) |
+| Useful parser slice | Approved: Bank or Risk lines 128–132, named assignments, literals/names, unary minus and equality in multiline If / End If. It has grown into [expressions, assignments, `Print` and `If`](../specifications/native-import/expressions.md); labels, procedures and most commands stay unsupported. | [#3](https://github.com/lang198x/amos/issues/3), closed |
+| Native AMOS import | [Read-only design](../specifications/native-import/README.md) prepared with pinned source evidence, unknown-byte retention, maps and fixture gates. The reader starts in Format198x, decided on 2026-12-23; `format198x-commodore-amiga-amos` splits a file into its parts and lists the program, `inspect` and `list` show the results, and `check --edition` reads them with the parser. Trials in all three editions passed. The parser reads expressions; labels, procedures and loops are [next](../specifications/native-import/analysis.md). | [#4](https://github.com/lang198x/amos/issues/4) |
 
 The [edition comparison](../specifications/editions/README.md) links the sources
 and native trials. These trials cover their exact programs and installations.
 They do not qualify a whole edition or enable Creator/Easy CLI profiles.
 
-The parser handles the [opening forms and Perfect 10 slice](coverage.md). Broad
+The parser handles the [forms listed here](coverage.md). Broad
 highlighting does not prove that a program parses or runs. Property tests and
 fuzzing check source preservation, spans, recovery and repeatable results.
 They cannot replace trials in the original software.

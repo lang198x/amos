@@ -31,18 +31,41 @@ macro_rules! kinds {
 kinds! {
     // Tokens.
 
-    /// A word: a variable's name with its type, or part of a command.
-    WORD,
-    /// Decimal digits.
+    /// The name of a variable, an array or a procedure, with its type, such as
+    /// `NAME$`.
+    IDENT,
+    /// A label where it is defined, with its colon, or a line number.
+    LABEL,
+    /// A line number after `Then` or `Else`.
+    LABEL_REF,
+    /// One of AMOS's commands or functions, such as `Print` or `X Mouse`.
+    COMMAND,
+    /// An operator, such as `+`, `<>` or `and`.
+    OPERATOR,
+    /// A whole number, such as `42`, `$2A` or `%101010`.
     INTEGER,
+    /// A number with a decimal point or an exponent.
+    DECIMAL,
     /// A string with its quotes.
     STRING,
     /// A string that its line ends before its closing quote.
     UNTERMINATED_STRING,
     /// `:`, between statements.
     COLON,
-    /// Any other character.
-    SYMBOL,
+    /// `,`
+    COMMA,
+    /// `;`
+    SEMICOLON,
+    /// `#`, before a file's number.
+    HASH,
+    /// `(`
+    L_PAREN,
+    /// `)`
+    R_PAREN,
+    /// `[`
+    L_BRACK,
+    /// `]`
+    R_BRACK,
     /// A control character, which a text listing cannot hold.
     CONTROL,
 
@@ -50,19 +73,27 @@ kinds! {
 
     /// The root, which covers the whole text.
     SOURCE_FILE,
-    /// A value given to a name.
+    /// A value given to a variable, an array item or a reserved variable.
     ASSIGNMENT,
-    /// An `If` block, up to and including its `End If`.
+    /// An `If` that goes on until its `End If`.
     IF_BLOCK,
+    /// An `If` with a `Then`, which ends with its line.
+    IF_LINE,
+    /// `Else If`, its condition and its statements.
+    ELSE_IF,
+    /// `Else` and its statements.
+    ELSE,
+    /// `Print` or `Print #`, and what it prints.
+    PRINT,
+    /// `Menu$` and the strings it takes.
+    MENU_TEXT,
     /// `Cls`, with or without a colour.
     CLS,
-    /// `Print` and its value.
-    PRINT,
     /// `Wait Key`.
     WAIT_KEY,
     /// `End`.
     END,
-    /// A statement that may call a procedure or an extension.
+    /// A statement that may call a procedure.
     CALL,
     /// A statement that this parser does not support yet.
     UNSUPPORTED,
@@ -70,7 +101,17 @@ kinds! {
     LITERAL,
     /// A variable.
     NAME,
-    /// A minus sign and the value after it.
+    /// An item of an array.
+    ARRAY_ITEM,
+    /// A function or a reserved variable, with any arguments.
+    FUNCTION,
+    /// `Fn`, the name of a function that the program defines, and any arguments.
+    FN_CALL,
+    /// Arguments in their brackets.
+    ARGUMENTS,
+    /// An expression in brackets.
+    PAREN_EXPR,
+    /// A minus sign or `Not`, and what it applies to.
     UNARY_EXPR,
     /// Two values with an operator between them.
     BINARY_EXPR,

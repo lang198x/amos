@@ -7,31 +7,29 @@
 //! Parsing says nothing about whether AMOS would run the program. See [`check`]
 //! and the repository's coverage document before you interpret a result.
 pub mod ast;
-mod diagnostic;
-mod draft;
-mod expression;
+mod commands;
 mod instructions;
 pub mod kinds;
 mod lexer;
 mod location;
 mod parser;
 mod profile;
-mod segments;
-mod token;
-mod tree;
 
 use std::fmt;
 
-use lang198x_syntax::{BuildError, DiagnosticOutsideText, Parse, TextRange, TextSize};
+use commands::Commands;
+use lang198x_syntax::{BuildError, DiagnosticOutsideText, Parse};
 
+pub use lexer::{Word, WordKind};
+
+/// An edition of AMOS, which decides the commands that a program can use.
+pub use format198x_commodore_amiga_amos::Edition;
 /// The shared syntax layer that this crate builds on, for its trees, ranges and
 /// diagnostics.
 pub use lang198x_syntax as syntax;
 pub use lang198x_syntax::DiagnosticKind;
 pub use location::location;
 pub use profile::{CheckStatus, Checked, Profile, check};
-
-use diagnostic::Diagnostic;
 
 /// Half-open UTF-8 byte range in the unmodified input.
 type Span = std::ops::Range<usize>;
@@ -57,7 +55,7 @@ impl fmt::Display for ParseError {
 
 impl std::error::Error for ParseError {}
 
-/// Parses a UTF-8 listing, without saying which release would accept it.
+/// Parses a UTF-8 listing with the commands of one edition.
 ///
 /// A statement that this parser does not support stays in the tree, and has a
 /// diagnostic. Nothing is dropped to make a program pass.
@@ -65,31 +63,19 @@ impl std::error::Error for ParseError {}
 /// # Errors
 ///
 /// Fails only for text longer than 4 GiB. A broken program still parses.
-pub fn parse(source: &str) -> Result<Parse, ParseError> {
-    let (tokens, mut diagnostics) = lexer::lex(source);
-    for (offset, ch) in source.char_indices() {
-        if ch.is_control() && !matches!(ch, '\t' | '\r' | '\n') {
-            diagnostics.push(Diagnostic {
-                kind: DiagnosticKind::Invalid,
-                span: offset..offset + ch.len_utf8(),
-                message: "control character in plain-text listing; native files require a format decoder",
-            });
-        }
-    }
-    let statements = parser::parse(source, &tokens, &mut diagnostics);
-    let tree = tree::build(source, &tokens, &statements).map_err(ParseError::Build)?;
-    let diagnostics = diagnostics
-        .into_iter()
-        .map(|found| {
-            lang198x_syntax::Diagnostic::new(found.kind, range(&found.span), found.message)
-        })
-        .collect();
-    Parse::new(tree, diagnostics).map_err(ParseError::Diagnostic)
+pub fn parse(source: &str, edition: Edition) -> Result<Parse, ParseError> {
+    parser::parse(source, Commands::new(edition), &[])
 }
 
-/// The tree has already refused a source that is too long for these to fit.
-fn range(span: &Span) -> TextRange {
-    let size = |at| TextSize::new(u32::try_from(at).unwrap_or(u32::MAX));
-    let start = size(span.start);
-    TextRange::new(start, size(span.end)).unwrap_or(TextRange::empty(start))
+/// Parses the listing of a saved program, and splits it as it was saved.
+///
+/// `words` says what each word was saved as, in the order of the listing. The
+/// edition gives the commands their names, but the program can also use those
+/// that only a later edition has.
+///
+/// # Errors
+///
+/// Fails only for text longer than 4 GiB. A broken program still parses.
+pub fn parse_saved(source: &str, edition: Edition, words: &[Word]) -> Result<Parse, ParseError> {
+    parser::parse(source, Commands::all(edition), words)
 }

@@ -94,6 +94,7 @@ Each step is its own pull request, and is useful without the next.
 3. **Let `check` read saved programs**, with the positions and counts above.
 4. **Parse expressions**: arithmetic, comparisons, functions and arrays. Then
    use them in assignments, `Print` and `If`, including `Else` and nesting.
+   [Built](expressions.md).
 5. **Parse labels, procedures and loops.**
 6. **Parse commands from the edition's table**, with the number and kind of
    their arguments, instead of adding them one at a time.
@@ -104,8 +105,9 @@ own Rust module.
 
 ## How we will know it works
 
-- The files saved by the three editors give the same result from the saved
-  program as from AMOS's own text.
+- For the files saved by the three editors, our listing is the same as AMOS's own
+  text, and both get the same reports. Since step 4, checking the saved program
+  can give others, because it [keeps the words as they were saved](expressions.md#what-we-found).
 - After each step we run all the private programs again, and publish the counts
   but not the programs. AMOS saved them, so any "invalid" result needs an
   explanation.
