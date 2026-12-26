@@ -1,7 +1,7 @@
 # Plan: check saved programs
 
-**Status:** accepted, 2026-12-26. Steps 1 to 3 are under way. Steps 4 to 6 each need
-a design first.
+**Status:** accepted, 2026-12-26. Steps 1 to 3 are done. Steps 4 to 6 each need a
+design first.
 
 `lang198x-amos check` will read a program saved by AMOS, list it, and run the
 listing through the parser we already have. You will say which edition the
@@ -67,6 +67,23 @@ the command it belongs to.
   `check` shows the first of each kind and how many there are.
 - **A pass still means only that the parser knows every form.** It does not mean
   that the program runs.
+
+## After steps 1 to 3
+
+On 2026-12-26, for the seven files saved by the three editors, checking the saved
+program gave the same reports, in the same places, as checking AMOS's own text.
+
+The private programs, checked as `pro`:
+
+| Result | Files |
+| --- | ---: |
+| Supported in full | 3 |
+| Unsupported | 613 |
+| Called invalid | 0 |
+| Damaged or not a program | 4 |
+
+Each program that says `AMOS Pro` in its header, apart from one, uses commands
+that neither other edition has.
 
 ## Steps
 
