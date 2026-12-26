@@ -9,9 +9,10 @@ wrong without saying so.
 | [single.amos.txt](single.amos.txt) | 1,286 | 1,286 | 0 | 0 |
 | [double.amos.txt](double.amos.txt) | 987 | 857 | 130 | 0 |
 
-All 130 marked lines hold a double-precision number, which our reader does not
-list yet. `Set Double Precision` in the second file makes AMOS store every
-decimal that way.
+These are the results for version 0.2.0. All 130 marked lines hold a
+double-precision number, because `Set Double Precision` in the second file makes
+AMOS store every decimal that way. Version 0.2.1 lists those numbers, and gives
+AMOS's text for all 987 lines.
 
 ## What we did
 

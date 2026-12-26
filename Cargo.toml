@@ -1,6 +1,6 @@
 [package]
 name = "lang198x-amos"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.98"
 description = "Source-preserving AMOS parser and bounded checker"
@@ -17,7 +17,7 @@ unwrap_used = "deny"
 expect_used = "deny"
 
 [dependencies]
-format198x-commodore-amiga-amos = "0.1.2"
+format198x-commodore-amiga-amos = "0.1.3"
 
 [dev-dependencies]
 proptest = "1.12.0"
