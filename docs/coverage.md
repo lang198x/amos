@@ -14,7 +14,7 @@ See [release evidence](releases/0.3.0.md) for the published assets.
 | Form | Current limit |
 | --- | --- |
 | `Cls` | No argument, or one unsigned decimal literal. |
-| `Print` | Exactly one double-quoted string literal. |
+| `Print` | Exactly one string literal. |
 | `Wait Key` and `End` | No arguments. |
 | Named assignment | An integer, string or name; one unary minus is allowed. |
 | Multiline `If` / `End If` | One equality test and a body of supported statements. |
@@ -24,8 +24,9 @@ parser keeps their source. It does not run code, resolve names or check types.
 See the [source tests](testing.md) and [native evidence](verification.md).
 
 Commands ignore case. The parser accepts spaces, tabs, blank lines and colon
-separators. Strings use double quotes with no backslash escapes. A line-start
-apostrophe starts a comment. Rem starts a comment at a statement boundary.
+separators. Strings use double or single quotes, with no backslash escapes. At the start of
+a line, an apostrophe starts a comment instead. Rem starts a comment at a
+statement boundary.
 Empty colon statements remain unsupported.
 
 ## What a result means
@@ -41,8 +42,8 @@ as `Prit` may be a procedure or extension name. It stays unresolved. We do not
 label it a typo without more evidence. Any unsupported form prevents success.
 
 `Invalid` means text breaks a rule that this parser checks. Examples include an
-open string, a missing assignment value, or an apostrophe comment in the wrong
-place. An unsupported form is not, on that basis alone, invalid AMOS.
+open string, a missing assignment value, or a missing `If`
+operand. An unsupported form is not, on that basis alone, invalid AMOS.
 
 | CLI exit | Meaning |
 | --- | --- |
