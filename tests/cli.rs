@@ -1,3 +1,4 @@
+use lang198x_amos::ast::{SourceFile, View as _};
 use std::process::Command;
 
 fn command() -> Command {
@@ -62,7 +63,7 @@ fn cli_checks_the_same_perfect_ten_fragment_as_the_library()
             id: "amos-pro-2.00-observed",
             extensions: &[],
         },
-    );
+    )?;
     assert_eq!(
         checked.status,
         lang198x_amos::CheckStatus::SupportedStructure
@@ -159,9 +160,10 @@ fn list_gives_text_that_check_can_read() -> Result<(), Box<dyn std::error::Error
     assert!(listed.stderr.is_empty());
     let text = String::from_utf8(listed.stdout)?;
     assert_eq!(text, "Print \"Hi\"\nPrint \"Hi\"\n");
-    let program = lang198x_amos::parse(&text);
-    assert!(program.diagnostics.is_empty());
-    assert_eq!(program.statements.len(), 2);
+    let program = lang198x_amos::parse(&text)?;
+    assert!(program.diagnostics().is_empty());
+    let file = SourceFile::cast(program.tree().root()).ok_or("a source file")?;
+    assert_eq!(file.statements().count(), 2);
     Ok(())
 }
 

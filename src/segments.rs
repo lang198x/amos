@@ -1,4 +1,6 @@
-use crate::{Diagnostic, DiagnosticKind, Span, Token, TokenKind};
+use crate::diagnostic::Diagnostic;
+use crate::token::{Token, TokenKind};
+use crate::{DiagnosticKind, Span};
 
 pub(crate) struct Segment<'a> {
     pub tokens: Vec<&'a Token>,

@@ -1,103 +1,63 @@
-use lang198x_amos::{
-    Expression, ParsedProgram, Profile, Span, Statement, StatementKind, check, parse,
-};
+// Each test file uses some of this.
+#![allow(dead_code)]
 
-pub fn valid_span(source: &str, span: &Span) {
-    assert!(span.start <= span.end, "reversed span: {span:?}");
-    assert!(source.get(span.clone()).is_some(), "invalid span: {span:?}");
+use lang198x_amos::ast::{SourceFile, Statement, View};
+use lang198x_amos::syntax::{Parse, SyntaxElement};
+use lang198x_amos::{Profile, check, kinds, parse};
+
+/// The program's statements. Those inside a block belong to the block.
+pub fn statements(parse: &Parse) -> Vec<Statement> {
+    let Some(file) = SourceFile::cast(parse.tree().root()) else {
+        panic!("the root is a source file")
+    };
+    file.statements().collect()
 }
 
-fn child_span(source: &str, span: &Span, parent: &Span) {
-    valid_span(source, span);
-    assert!(span.start >= parent.start && span.end <= parent.end);
+/// The text that a view covers.
+pub fn text(view: &impl View) -> String {
+    view.syntax().text().to_owned()
 }
 
-pub fn parsed_contract(program: &ParsedProgram<'_>) {
-    let source = program.source;
+pub fn parsed_contract(source: &str, parse: &Parse) {
+    assert_eq!(parse.tree().text(), source, "source must be retained");
     let mut next = 0;
     let mut reconstructed = String::new();
-    for token in &program.tokens {
-        valid_span(source, &token.span);
-        assert_eq!(token.span.start, next, "gap or overlap between tokens");
-        assert!(token.span.end > token.span.start, "empty token");
-        reconstructed.push_str(&source[token.span.clone()]);
-        next = token.span.end;
+    for element in parse.tree().root().descendants() {
+        assert!(
+            kinds::name(element.kind()).is_some(),
+            "every kind has a name"
+        );
+        let range = element.text_range();
+        if element.kind() != kinds::SOURCE_FILE {
+            assert!(!range.is_empty(), "empty {:?}", kinds::name(element.kind()));
+        }
+        if let SyntaxElement::Token(token) = element {
+            assert_eq!(range.start().to_usize(), next, "gap between tokens");
+            reconstructed.push_str(token.text());
+            next = range.end().to_usize();
+        }
     }
-    assert_eq!(next, source.len(), "untokenized source bytes");
     assert_eq!(reconstructed, source);
-    statements(source, &program.statements, &(0..source.len()));
-    for diagnostic in &program.diagnostics {
-        valid_span(source, &diagnostic.span);
-        assert!(!diagnostic.message.is_empty());
-    }
-}
-
-fn statements(source: &str, nodes: &[Statement], parent: &Span) {
-    let mut end = parent.start;
-    for statement in nodes {
-        child_span(source, &statement.span, parent);
-        assert!(statement.span.start >= end, "overlapping statements");
-        assert!(statement.span.end > statement.span.start, "empty statement");
-        end = statement.span.end;
-        let span = &statement.span;
-        match &statement.kind {
-            StatementKind::Cls { colour } => {
-                if let Some(colour) = colour {
-                    expression(source, colour, span);
-                }
-            }
-            StatementKind::Print { value } => expression(source, value, span),
-            StatementKind::Assignment { target, value } => {
-                child_span(source, target, span);
-                expression(source, value, span);
-            }
-            StatementKind::If { condition, body } => {
-                expression(source, condition, span);
-                statements(source, body, span);
-            }
-            StatementKind::UnresolvedInvocation { name } => child_span(source, name, span),
-            StatementKind::WaitKey | StatementKind::End | StatementKind::Unsupported => {}
-            _ => panic!("extend the contract for the new AST node"),
-        }
-    }
-}
-
-fn expression(source: &str, node: &Expression, parent: &Span) {
-    match node {
-        Expression::IntegerLiteral(span)
-        | Expression::StringLiteral(span)
-        | Expression::Name(span) => child_span(source, span, parent),
-        Expression::Negate { span, operand } => {
-            child_span(source, span, parent);
-            expression(source, operand, span);
-        }
-        Expression::Equal { span, left, right } => {
-            child_span(source, span, parent);
-            expression(source, left, span);
-            expression(source, right, span);
-        }
-        _ => panic!("extend the contract for the new expression node"),
+    for diagnostic in parse.diagnostics() {
+        assert!(diagnostic.range().slice(source).is_some());
+        assert!(!diagnostic.message().is_empty());
     }
 }
 
 pub fn source_contract(source: &str) {
-    let first = parse(source);
-    assert_eq!(first.source, source, "original source must be retained");
-    parsed_contract(&first);
-    assert_eq!(first, parse(source), "parse must be deterministic");
+    let Ok(first) = parse(source) else {
+        panic!("the source is short")
+    };
+    parsed_contract(source, &first);
+    assert_eq!(Ok(&first), parse(source).as_ref(), "same every time");
     for id in ["amos-pro-2.00-observed", "unknown-edition"] {
         let profile = Profile {
             id,
             extensions: &[],
         };
-        let checked = check(source, &profile);
-        parsed_contract(&checked.program);
-        assert_eq!(checked.program.tokens, first.tokens);
-        assert_eq!(checked.program.statements, first.statements);
-        assert_eq!(
-            checked,
-            check(source, &profile),
-            "check must be deterministic"
-        );
+        let Ok(checked) = check(source, &profile) else {
+            panic!("the source is short")
+        };
+        assert_eq!(checked.parse, first, "a check does not change the parse");
     }
 }

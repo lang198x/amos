@@ -1,10 +1,20 @@
-use crate::{Diagnostic, DiagnosticKind, ParsedProgram, parse};
+use lang198x_syntax::{DiagnosticKind, Parse};
+
+use crate::{ParseError, parse};
 
 /// Explicit release/component selection. Unknown selections never pass a check.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Profile<'a> {
     pub id: &'a str,
     pub extensions: &'a [&'a str],
+}
+
+impl Profile<'_> {
+    /// Whether this crate knows the release and all its extensions.
+    #[must_use]
+    pub fn is_known(&self) -> bool {
+        self.id == "amos-pro-2.00-observed" && self.extensions.is_empty()
+    }
 }
 
 /// Outcome of checking source against this tool's bounded implementation.
@@ -19,8 +29,8 @@ pub enum CheckStatus {
 
 /// Structure and profile findings from the canonical parser/checker.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CheckedProgram<'src> {
-    pub program: ParsedProgram<'src>,
+pub struct Checked {
+    pub parse: Parse,
     pub status: CheckStatus,
 }
 
@@ -29,32 +39,21 @@ pub struct CheckedProgram<'src> {
 /// Only `amos-pro-2.00-observed` without additional extension claims is currently
 /// recognised. Even that profile has native observations for a small corpus,
 /// not a conformance guarantee for arbitrary programs.
-#[must_use]
-pub fn check<'src>(source: &'src str, profile: &Profile<'_>) -> CheckedProgram<'src> {
-    let mut program = parse(source);
-    if profile.id != "amos-pro-2.00-observed" || !profile.extensions.is_empty() {
-        program.diagnostics.push(Diagnostic {
-            kind: DiagnosticKind::UnknownProfile,
-            span: 0..0,
-            message: "release or extension configuration is not qualified",
-        });
-    }
-    let status = if program
-        .diagnostics
-        .iter()
-        .any(|d| d.kind == DiagnosticKind::Invalid)
-    {
+///
+/// # Errors
+///
+/// As for [`parse`].
+pub fn check(source: &str, profile: &Profile<'_>) -> Result<Checked, ParseError> {
+    let parse = parse(source)?;
+    let mut found = parse.diagnostics().iter();
+    let status = if found.any(|finding| finding.kind() == DiagnosticKind::Invalid) {
         CheckStatus::Invalid
-    } else if program
-        .diagnostics
-        .iter()
-        .any(|d| d.kind == DiagnosticKind::UnknownProfile)
-    {
+    } else if !profile.is_known() {
         CheckStatus::UnknownCompatibility
-    } else if program.diagnostics.is_empty() {
+    } else if parse.diagnostics().is_empty() {
         CheckStatus::SupportedStructure
     } else {
         CheckStatus::Unsupported
     };
-    CheckedProgram { program, status }
+    Ok(Checked { parse, status })
 }

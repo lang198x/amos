@@ -1,7 +1,9 @@
 //! `check` for a saved program: list it, then parse the listing.
 
 use crate::list::{Listing, OUTSIDE_ASCII};
-use lang198x_amos::{DiagnosticKind, location, parse};
+use lang198x_amos::ast::{SourceFile, View as _};
+use lang198x_amos::syntax::Parse;
+use lang198x_amos::{DiagnosticKind, ParseError, location, parse};
 use std::fmt::Write as _;
 
 /// What a check found, worst last.
@@ -68,7 +70,7 @@ impl Report {
 
 /// Checks a listing for the edition it was made for. `release` is that
 /// edition's name in a message.
-pub fn check(listing: &Listing, release: &str) -> Report {
+pub fn check(listing: &Listing, release: &str) -> Result<Report, ParseError> {
     let mut report = Report {
         outcome: Outcome::Supported,
         statements: 0,
@@ -92,21 +94,26 @@ pub fn check(listing: &Listing, release: &str) -> Report {
             listing.byte_at(missing.first),
         );
     }
-    let program = parse(&listing.text);
-    report.statements = program.statements.len();
-    for diagnostic in &program.diagnostics {
-        let at = diagnostic.span.start;
+    let program = parse(&listing.text)?;
+    report.statements = statements(&program);
+    for diagnostic in program.diagnostics() {
+        let at = diagnostic.range().start().to_usize();
         // The marker for a missing part is not the program's own text.
         if listing.is_marked(at) {
             continue;
         }
-        let (outcome, kind) = match diagnostic.kind {
+        let (outcome, kind) = match diagnostic.kind() {
             DiagnosticKind::Invalid => (Outcome::Wrong, "invalid"),
             _ => (Outcome::Unsupported, "unsupported"),
         };
-        let message = format!("{kind}: {}", diagnostic.message);
+        let message = format!("{kind}: {}", diagnostic.message());
         report.add(outcome, message, 1, at, listing.byte_at(at));
     }
     report.findings.sort_by_key(|finding| finding.text);
-    report
+    Ok(report)
+}
+
+/// How many statements a program has. A block counts as one.
+pub fn statements(program: &Parse) -> usize {
+    SourceFile::cast(program.tree().root()).map_or(0, |file| file.statements().count())
 }

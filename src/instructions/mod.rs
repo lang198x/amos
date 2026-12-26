@@ -5,7 +5,10 @@ pub(crate) mod if_block;
 mod print;
 mod wait_key;
 
-use crate::{Diagnostic, StatementKind, Token, TokenKind, expression};
+use crate::diagnostic::Diagnostic;
+use crate::draft::StatementKind;
+use crate::expression;
+use crate::token::{Token, TokenKind};
 
 pub(crate) fn parse(
     source: &str,
@@ -29,8 +32,6 @@ pub(crate) fn parse(
         {
             assignment::parse(source, head, args, diagnostics)
         }
-        _ => StatementKind::UnresolvedInvocation {
-            name: head.span.clone(),
-        },
+        _ => StatementKind::UnresolvedInvocation,
     }
 }

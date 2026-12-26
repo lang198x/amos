@@ -1,6 +1,7 @@
-use crate::{
-    Diagnostic, DiagnosticKind, Statement, StatementKind, Token, TokenKind, instructions, segments,
-};
+use crate::diagnostic::Diagnostic;
+use crate::draft::{Statement, StatementKind};
+use crate::token::{Token, TokenKind};
+use crate::{DiagnosticKind, instructions, segments};
 
 pub(crate) fn parse(
     source: &str,
@@ -34,7 +35,7 @@ pub(crate) fn statement(
     let kind = instructions::parse(source, first, &segment.tokens[1..], diagnostics);
     let message = match kind {
         StatementKind::Unsupported => Some("form is outside the supported source surface"),
-        StatementKind::UnresolvedInvocation { .. } => {
+        StatementKind::UnresolvedInvocation => {
             Some("unresolved statement; may require procedure or extension analysis")
         }
         _ => None,

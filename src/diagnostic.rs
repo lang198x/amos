@@ -1,21 +1,10 @@
 use crate::Span;
+use lang198x_syntax::DiagnosticKind;
 
-/// The reason a check cannot report supported source structure.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum DiagnosticKind {
-    /// A malformed form within the supported surface, or invalid text input.
-    Invalid,
-    /// A construct outside this parser's implemented surface.
-    Unsupported,
-    /// The selected release/component configuration is not qualified.
-    UnknownProfile,
-}
-
-/// A diagnostic located in the original source.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Diagnostic {
-    pub kind: DiagnosticKind,
-    pub span: Span,
-    pub message: &'static str,
+/// A finding, before it is checked against the tree.
+#[derive(Debug)]
+pub(crate) struct Diagnostic {
+    pub(crate) kind: DiagnosticKind,
+    pub(crate) span: Span,
+    pub(crate) message: &'static str,
 }

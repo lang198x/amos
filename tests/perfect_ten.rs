@@ -1,8 +1,9 @@
 #[path = "support/invariants.rs"]
 mod invariants;
-use lang198x_amos::{
-    CheckStatus, DiagnosticKind, Expression, Profile, StatementKind, check, parse,
-};
+
+use invariants::{statements, text};
+use lang198x_amos::ast::{Expression, Statement};
+use lang198x_amos::{CheckStatus, DiagnosticKind, ParseError, Profile, check, parse};
 
 const PROFILE: Profile<'_> = Profile {
     id: "amos-pro-2.00-observed",
@@ -10,7 +11,7 @@ const PROFILE: Profile<'_> = Profile {
 };
 
 #[test]
-fn maintained_perfect_ten_block_is_supported_and_typed() {
+fn maintained_perfect_ten_block_is_supported_and_typed() -> Result<(), ParseError> {
     let game = include_str!("../corpus/highlighting/bank-or-risk.amos.txt");
     let source = game
         .lines()
@@ -22,58 +23,60 @@ fn maintained_perfect_ten_block_is_supported_and_typed() {
         source.trim_end(),
         include_str!("../corpus/parser/perfect-ten.amos.txt").trim_end()
     );
-    let result = check(&source, &PROFILE);
+    let result = check(&source, &PROFILE)?;
     assert_eq!(result.status, CheckStatus::SupportedStructure);
-    assert_eq!(result.program.statements.len(), 1);
-    let StatementKind::If {
-        condition: Expression::Equal { left, right, .. },
-        body,
-    } = &result.program.statements[0].kind
-    else {
+    let nodes = statements(&result.parse);
+    let [Statement::If(block)] = &nodes[..] else {
+        panic!("one If")
+    };
+    let Some(Expression::Binary(condition)) = block.condition() else {
         panic!("typed If equality")
     };
-    for (node, expected) in [(left.as_ref(), "BR_TOTAL"), (right.as_ref(), "BR_CAP")] {
-        let Expression::Name(span) = node else {
-            panic!("comparison name")
-        };
-        assert_eq!(&source[span.clone()], expected);
-    }
-    assert_eq!(body.len(), 3);
-    let StatementKind::Assignment {
-        target,
-        value: Expression::Name(value),
-    } = &body[0].kind
+    let (Some(Expression::Name(left)), Some(Expression::Name(right))) =
+        (condition.left(), condition.right())
     else {
-        panic!("name assignment")
+        panic!("comparison names")
     };
-    assert_eq!(&source[target.clone()], "BR_AWARD");
-    assert_eq!(&source[value.clone()], "BR_TOTAL");
-    let StatementKind::Assignment {
-        value: Expression::Negate { span, operand },
-        ..
-    } = &body[1].kind
-    else {
+    assert_eq!(
+        (text(&left), text(&right)),
+        ("BR_TOTAL".into(), "BR_CAP".into())
+    );
+    assert_eq!(
+        condition.operator().map(|op| op.text().to_owned()),
+        Some("=".into())
+    );
+
+    let body: Vec<_> = block
+        .body()
+        .map(|statement| {
+            let Statement::Assignment(assignment) = statement else {
+                panic!("an assignment")
+            };
+            let (Some(target), Some(value)) = (assignment.target(), assignment.value()) else {
+                panic!("a target and a value")
+            };
+            (text(&target), value)
+        })
+        .collect();
+    let [(award, total), (_, minus), (message, words)] = &body[..] else {
+        panic!("three assignments")
+    };
+    assert_eq!((&award[..], &text(total)[..]), ("BR_AWARD", "BR_TOTAL"));
+    assert!(matches!(total, Expression::Name(_)));
+    let Expression::Unary(negative) = minus else {
         panic!("negative integer")
     };
-    assert_eq!(&source[span.clone()], "-1");
-    assert!(matches!(operand.as_ref(), Expression::IntegerLiteral(_)));
-    let StatementKind::Assignment {
-        target,
-        value: Expression::StringLiteral(value),
-    } = &body[2].kind
-    else {
-        panic!("string assignment")
-    };
-    assert_eq!(&source[target.clone()], "BR_MSG$");
-    assert_eq!(
-        &source[value.clone()],
-        "\"Perfect 10. Secured automatically.\""
-    );
+    assert_eq!(text(minus), "-1");
+    assert!(matches!(negative.operand(), Some(Expression::Literal(_))));
+    assert_eq!(message, "BR_MSG$");
+    assert!(matches!(words, Expression::Literal(_)));
+    assert_eq!(text(words), "\"Perfect 10. Secured automatically.\"");
     invariants::source_contract(&source);
+    Ok(())
 }
 
 #[test]
-fn unsupported_neighbours_do_not_pass_or_hide_later_end() {
+fn unsupported_neighbours_do_not_pass_or_hide_later_end() -> Result<(), ParseError> {
     for source in [
         "A=1+2\nEnd",
         "A(1)=2\nEnd",
@@ -84,18 +87,19 @@ fn unsupported_neighbours_do_not_pass_or_hide_later_end() {
         "If A=B\nIf C=D Then A=1\nEnd If\nEnd",
         "If A=B=C\nEnd If\nEnd",
     ] {
-        let result = check(source, &PROFILE);
+        let result = check(source, &PROFILE)?;
         assert_eq!(result.status, CheckStatus::Unsupported, "{source}");
-        assert_eq!(
-            result.program.statements.last().map(|s| &s.kind),
-            Some(&StatementKind::End)
-        );
+        assert!(matches!(
+            statements(&result.parse).last(),
+            Some(Statement::End(_))
+        ));
         invariants::source_contract(source);
     }
+    Ok(())
 }
 
 #[test]
-fn missing_values_and_terminators_are_located_and_recover() {
+fn missing_values_and_terminators_are_located_and_recover() -> Result<(), ParseError> {
     for (source, offset) in [
         ("A=\nEnd", 2),
         ("A=-\nEnd", 3),
@@ -103,33 +107,33 @@ fn missing_values_and_terminators_are_located_and_recover() {
         ("If =B\nEnd If\nEnd", 3),
         ("If A=B\nA=1\nEnd", 0),
     ] {
-        let result = check(source, &PROFILE);
+        let result = check(source, &PROFILE)?;
         assert_eq!(result.status, CheckStatus::Invalid, "{source}");
         assert!(
             result
-                .program
-                .diagnostics
+                .parse
+                .diagnostics()
                 .iter()
-                .any(|d| d.kind == DiagnosticKind::Invalid && d.span.start == offset),
+                .any(|d| d.kind() == DiagnosticKind::Invalid
+                    && d.range().start().to_usize() == offset),
             "{source}"
         );
-        assert_eq!(
-            result.program.statements.last().map(|s| &s.kind),
-            Some(&StatementKind::End)
-        );
+        assert!(matches!(
+            statements(&result.parse).last(),
+            Some(Statement::End(_))
+        ));
         invariants::source_contract(source);
     }
+    Ok(())
 }
 
 #[test]
 fn unsupported_block_retains_the_whole_source_range() -> Result<(), Box<dyn std::error::Error>> {
     let source = "If A=B\nIf B=C\nA=1\nEnd If\nEnd If\nEnd";
-    let parsed = parse(source);
-    assert_eq!(parsed.statements.len(), 2);
-    assert_eq!(
-        &source[parsed.statements[0].span.clone()],
-        source.strip_suffix("\nEnd").ok_or("test suffix")?
-    );
-    assert_eq!(parsed.statements[0].kind, StatementKind::Unsupported);
+    let nodes = statements(&parse(source)?);
+    assert_eq!(nodes.len(), 2);
+    let block = source.strip_suffix("\nEnd").ok_or("test suffix")?;
+    assert_eq!(text(&nodes[0]), block);
+    assert!(matches!(nodes[0], Statement::Unsupported(_)));
     Ok(())
 }

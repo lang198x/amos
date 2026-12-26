@@ -1,4 +1,7 @@
-use crate::{Diagnostic, DiagnosticKind, StatementKind, Token, expression};
+use crate::diagnostic::Diagnostic;
+use crate::draft::StatementKind;
+use crate::token::Token;
+use crate::{DiagnosticKind, expression};
 
 pub(super) fn parse(
     source: &str,
