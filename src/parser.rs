@@ -19,6 +19,12 @@ use crate::lexer::{self, Kind, Token, Word};
 use crate::{ParseError, Span, instructions, kinds};
 
 mod expression;
+mod names;
+mod structure;
+
+use names::{Labels, Procedures};
+pub(crate) use structure::Block;
+use structure::Open;
 
 /// How deeply expressions and `If` blocks can nest. The limit keeps the parser
 /// well inside a thread's stack.
@@ -27,16 +33,6 @@ const MAX_DEPTH: usize = 128;
 /// Something did not fit, and has a diagnostic. The caller skips the rest.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Skip;
-
-/// What the statements being read are part of.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Within {
-    Program,
-    /// An `If` block, which its `Else` or `End If` ends.
-    Block,
-    /// An `If` with a `Then`, which ends with its line.
-    Line,
-}
 
 pub(crate) struct Parser<'a> {
     source: &'a str,
@@ -47,10 +43,23 @@ pub(crate) struct Parser<'a> {
     tree: TreeBuilder<'a>,
     diagnostics: Vec<Diagnostic>,
     depth: usize,
+    /// The blocks that are open, from the outside in.
+    open: Vec<Open>,
+    /// The commands that end loops which started in an `If` with a `Then`, and
+    /// did not end in it.
+    escaped: Vec<Command>,
+    labels: Labels,
+    procedures: Procedures,
+    /// Whether the program takes lines from other files, which can hold labels
+    /// and procedures too.
+    includes: bool,
 }
 
 pub(crate) fn parse(source: &str, commands: Commands, words: &[Word]) -> Result<Parse, ParseError> {
     let tokens = lexer::lex(source, &commands, words);
+    let includes = tokens
+        .iter()
+        .any(|token| token.kind == Kind::Command(Command::INCLUDE));
     let mut parser = Parser {
         source,
         commands,
@@ -59,10 +68,17 @@ pub(crate) fn parse(source: &str, commands: Commands, words: &[Word]) -> Result<
         tree: TreeBuilder::new(source),
         diagnostics: Vec::new(),
         depth: 0,
+        open: Vec::new(),
+        escaped: Vec::new(),
+        labels: Labels::default(),
+        procedures: Procedures::default(),
+        includes,
     };
     parser.characters();
     parser.tree.start_node(kinds::SOURCE_FILE);
-    parser.statements(Within::Program);
+    parser.statements();
+    parser.find_labels();
+    parser.find_procedures();
     parser.spaces();
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
@@ -129,11 +145,11 @@ impl Parser<'_> {
         self.peek() == Some(Kind::Command(command))
     }
 
-    /// Whether this command comes after the next token.
-    pub(crate) fn follows(&self, command: Command) -> bool {
+    /// The token after the next one, leaving out spaces.
+    pub(crate) fn second(&self) -> Option<Kind> {
         let mut after = self.tokens[self.ahead()..].iter().skip(1);
-        let next = after.find(|token| token.kind != Kind::Space);
-        next.is_some_and(|token| token.kind == Kind::Command(command))
+        let second = after.find(|token| token.kind != Kind::Space);
+        second.map(|token| token.kind)
     }
 
     /// Where the next token is. At the end, where the source ends.
@@ -219,6 +235,19 @@ impl Parser<'_> {
         self.report(DiagnosticKind::Invalid, span, message);
     }
 
+    /// Reports that the parser cannot read what is at `span`.
+    fn not_supported(&mut self, span: &Span, message: &str) {
+        self.report(DiagnosticKind::Unsupported, span, message);
+    }
+
+    /// Reports a form at `span` that the earlier editions refuse, unless this
+    /// is AMOS Professional.
+    pub(crate) fn only_professional(&mut self, span: &Span, form: &str) {
+        if !self.commands.are_professional() {
+            self.invalid(span, &format!("only AMOS Professional accepts {form}"));
+        }
+    }
+
     /// Reports the next token as the start of something not supported yet.
     pub(crate) fn unsupported(&mut self, message: impl Into<String>) -> Skip {
         let span = self.here();
@@ -239,7 +268,7 @@ impl Parser<'_> {
 
     /// Puts the rest of the statement in an `ERROR` node. Stops early at `Then`
     /// if `then` is set.
-    fn skip(&mut self, then: bool) {
+    pub(crate) fn skip(&mut self, then: bool) {
         let stop = |parser: &Self| parser.at_statement_end() || then && parser.at(Command::THEN);
         if stop(self) {
             return;
@@ -249,6 +278,17 @@ impl Parser<'_> {
             self.bump();
         }
         self.finish();
+    }
+
+    /// Puts the rest of the line in an `ERROR` node.
+    pub(crate) fn skip_line(&mut self) {
+        if !matches!(self.peek(), None | Some(Kind::Newline)) {
+            self.start(SyntaxKind::ERROR);
+            while !matches!(self.peek(), None | Some(Kind::Newline)) {
+                self.bump();
+            }
+            self.finish();
+        }
     }
 
     /// Puts the next token in an `ERROR` node.
@@ -265,30 +305,25 @@ impl Parser<'_> {
         }
     }
 
-    /// Reads statements up to the end of what they are part of, and leaves the
-    /// token that ends it.
-    pub(crate) fn statements(&mut self, within: Within) {
+    /// Reads statements up to the end of the block that they are in, and leaves
+    /// the token that ends it.
+    fn statements(&mut self) {
         while let Some(kind) = self.peek() {
+            if self.has_ended() {
+                return;
+            }
             match kind {
-                Kind::Newline if within == Within::Line => return,
+                Kind::Newline if self.in_line() => return,
                 Kind::Newline | Kind::Comment => self.bump(),
                 Kind::Command(Command::COLON) => {
                     self.unsupported("empty colon statement is not qualified");
                     self.bump();
                 }
-                Kind::Label => {
-                    self.unsupported("labels are not supported yet");
-                    self.start(kinds::UNSUPPORTED);
-                    self.bump();
-                    self.finish();
-                }
-                Kind::Command(Command::ELSE | Command::ELSE_IF | Command::END_IF) => {
-                    if within != Within::Program {
+                Kind::Label => self.label(),
+                Kind::Command(command) if command.ends_block() => {
+                    if self.ends(command) {
                         return;
                     }
-                    let name = self.next_name();
-                    self.unexpected(&format!("{name} without If"));
-                    self.skip_token();
                 }
                 _ => {
                     self.statement(kind);
@@ -298,12 +333,18 @@ impl Parser<'_> {
         }
     }
 
-    fn statement(&mut self, kind: Kind) {
+    /// Reads one statement, which starts with `kind`.
+    pub(crate) fn statement(&mut self, kind: Kind) {
         let result = match kind {
             Kind::Command(command) if command.priority().is_none() => {
                 instructions::parse(self, command)
             }
-            Kind::Name => instructions::assignment::parse(self),
+            Kind::Name => match self.second() {
+                Some(Kind::Command(Command::EQUALS | Command::LEFT_BRACKET)) => {
+                    instructions::assignment::parse(self)
+                }
+                _ => self.call(),
+            },
             _ => {
                 self.unexpected("a statement cannot start here");
                 Err(Skip)
@@ -317,8 +358,11 @@ impl Parser<'_> {
     /// Takes the colon after a statement, if there is one. Anything else that
     /// is not the end of the statement is an error.
     pub(crate) fn separator(&mut self) {
-        // The colon before an `End If` can belong to an `If` with a `Then`.
-        if self.at(Command::END_IF) && self.is_after_separator() {
+        // The colon or the line before the end of a block can belong to another
+        // block inside it, which has no end of its own.
+        if matches!(self.peek(), Some(Kind::Command(command)) if command.ends_block())
+            && self.is_after_separator()
+        {
             return;
         }
         if !self.at_statement_end() {
@@ -329,11 +373,10 @@ impl Parser<'_> {
     }
 
     fn is_after_separator(&self) -> bool {
-        let mut before = self.tokens[..self.next].iter().rev();
-        let last = before.find(|token| token.kind != Kind::Space);
-        last.is_some_and(|token| {
-            matches!(token.kind, Kind::Command(Command::COLON | Command::THEN))
-        })
+        matches!(
+            self.before(),
+            Some(Kind::Newline | Kind::Command(Command::COLON | Command::THEN))
+        )
     }
 
     /// The name of the command that comes next.

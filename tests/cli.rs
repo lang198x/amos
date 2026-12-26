@@ -26,8 +26,8 @@ fn cli_and_library_share_the_supported_boundary() -> Result<(), Box<dyn std::err
             &format!("{root}/corpus/opening/sources/misspelt-command.amos.txt"),
         ])
         .output()?;
-    assert_eq!(bad.status.code(), Some(2));
-    assert!(String::from_utf8_lossy(&bad.stderr).contains(":2:1: unsupported:"));
+    assert_eq!(bad.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&bad.stderr).contains(":2:1: invalid:"));
     Ok(())
 }
 

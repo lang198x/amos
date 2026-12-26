@@ -1,7 +1,7 @@
 # Design: labels, procedures and loops
 
-**Status:** accepted, 2026-12-26. Nothing here is built yet. This is step 5 of the
-[plan](analysis.md).
+**Status:** built, 2026-12-26, for version 0.5.0. This is step 5 of the
+[plan](analysis.md). [What we found](#what-we-found) is at the end.
 
 The parser will read the statements that give a program its shape: loops, jumps,
 labels, procedures and data. It will also check that each loop is closed, and that
@@ -93,3 +93,32 @@ dependencies.
 After the release we will check the private programs again. AMOS can save a program
 that it would refuse to run, so some may turn out to have missing names. We will
 look at each kind before we call it invalid.
+
+## What we found
+
+We tried 54 short programs in the editors. [The results](../../corpus/editions/structure/README.md)
+match the source, and settled three points:
+
+- **A loop can cross an `If`.** AMOS accepts it, so `check` calls it unsupported, not
+  invalid. A tree cannot hold two blocks that cross. Two private programs do it,
+  with lines such as `If S=0 Then Loop`.
+- **The editions differ.** Only Professional accepts `On Break Proc`, a value after
+  `Pop Proc`, or more after `End Proc`. `check` reports these for the others.
+- **AMOS refuses a jump into the middle of a loop.** `check` does not look for that.
+
+The parser agrees with the editors on 142 of the 156 results. The rest are the loops
+that cross an `If`, types, arrays without a `Dim`, jumps into a loop, and text after
+`End Proc`. It calls nothing invalid that the editor accepts.
+
+The private programs, checked as `pro`:
+
+| Result | Before | After |
+| --- | ---: | ---: |
+| Supported in full | 3 | 4 |
+| Unsupported | 612 | 595 |
+| Called invalid | 1 | 17 |
+| Damaged or not a program | 4 | 4 |
+
+We looked for each missing name. In 15 programs, all calls to missing procedures go
+to three names that the file does not contain. In one more, four labels are missing.
+We had counted 11 of those files among the 15 that could be supported in full.

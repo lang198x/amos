@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc 72232f9b89404c69642daece62f3a70b62f309ddddfdea13af3708e12bba1902 # shrinks to lower = false, gap = "\t", newline = "\n", colour = 0
+cc 5a513802b6e2984f353167e5e334ce4226e471c897853b15bc1221bc0d69b8d9 # shrinks to tail = ":DO", newline = "\n", broken_string = false

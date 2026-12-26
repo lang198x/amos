@@ -202,7 +202,10 @@ fn a_block_without_its_end_is_reported() -> Result<(), ParseError> {
     );
     assert_eq!(
         messages("If A Then 100 Else 200")?,
-        ["labels are not supported yet"; 2]
+        [
+            "there is no label called 100",
+            "there is no label called 200"
+        ]
     );
     Ok(())
 }

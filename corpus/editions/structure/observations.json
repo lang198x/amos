@@ -1,0 +1,693 @@
+{
+ "date": "2026-12-26",
+ "scope": "Short authored programs, typed into a blank editor and tested with F2, not run. Each result is the first message that the editor showed, without its closing full stop or exclamation mark. No claim about other revisions or extensions.",
+ "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+ "cases": [
+  {
+   "program": [
+    "For I=1 To 3",
+    "If I=2",
+    "Next I",
+    "End If"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "For I=1 To 3",
+    "If I=2",
+    "Print I",
+    "End If",
+    "Next I"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "For I=1 To 3",
+    "Next J"
+   ],
+   "result": {
+    "easy": "FOR without matching NEXT",
+    "creator": "FOR without matching NEXT",
+    "pro": "FOR without matching NEXT"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Next"
+   ],
+   "result": {
+    "easy": "DO without LOOP",
+    "creator": "DO without LOOP",
+    "pro": "DO without LOOP"
+   }
+  },
+  {
+   "program": [
+    "For I=1 To 2",
+    "Repeat",
+    "Next I",
+    "Until 1=1"
+   ],
+   "result": {
+    "easy": "FOR without matching NEXT",
+    "creator": "FOR without matching NEXT",
+    "pro": "FOR without matching NEXT"
+   }
+  },
+  {
+   "program": [
+    "Exit"
+   ],
+   "result": {
+    "easy": "Not enough loops to exit",
+    "creator": "Not enough loops to exit",
+    "pro": "Not enough loops to exit"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Exit 2",
+    "Loop"
+   ],
+   "result": {
+    "easy": "Not enough loops to exit",
+    "creator": "Not enough loops to exit",
+    "pro": "Not enough loops to exit"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "For I=1 To 2",
+    "Exit If I=1,2",
+    "Exit 1",
+    "Next",
+    "Loop"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Do",
+    "Exit 1+1",
+    "Loop",
+    "Loop"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Do Print 1",
+    "Loop"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Prit"
+   ],
+   "result": {
+    "easy": "Undefined procedure",
+    "creator": "Undefined procedure",
+    "pro": "Undefined procedure"
+   }
+  },
+  {
+   "program": [
+    "FOO[1]",
+    "End",
+    "Procedure FOO[A,B]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Illegal number of parameters",
+    "creator": "Illegal number of parameters",
+    "pro": "Illegal number of parameters"
+   }
+  },
+  {
+   "program": [
+    "FOO[]",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "FOO:",
+    "FOO",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO",
+    "End Proc",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Label defined twice",
+    "creator": "Label defined twice",
+    "pro": "Label defined twice"
+   }
+  },
+  {
+   "program": [
+    "Goto NOWHERE"
+   ],
+   "result": {
+    "easy": "Undefined label",
+    "creator": "Undefined label",
+    "pro": "Undefined label"
+   }
+  },
+  {
+   "program": [
+    "Goto 100+1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "10 Print",
+    "Goto 10",
+    "Restore 20",
+    "20 Data 5"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Goto 99"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Restore 99"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "If 1 Then 99"
+   ],
+   "result": {
+    "easy": "Undefined label",
+    "creator": "Undefined label",
+    "pro": "Undefined label"
+   }
+  },
+  {
+   "program": [
+    "Goto INNER",
+    "Procedure FOO",
+    "INNER:",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Undefined label",
+    "creator": "Undefined label",
+    "pro": "Undefined label"
+   }
+  },
+  {
+   "program": [
+    "Goto IN",
+    "Do",
+    "IN:",
+    "Loop"
+   ],
+   "result": {
+    "easy": "No jumps allowed into the middle of a loop",
+    "creator": "No jumps allowed into the middle of a loop",
+    "pro": "No jumps allowed into the middle of a loop"
+   }
+  },
+  {
+   "program": [
+    "On A Goto L1,L2",
+    "On A Gosub L1",
+    "On A Proc FOO",
+    "On Error Goto L1",
+    "On Error Proc FOO",
+    "On Error",
+    "Every 50 Proc FOO",
+    "Every 50 Gosub L1",
+    "L1:",
+    "L2:",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "On Menu Goto L1",
+    "On Menu Gosub L1,L2",
+    "On Menu Proc FOO",
+    "On Menu Del",
+    "L1:",
+    "L2:",
+    "Procedure FOO",
+    "Resume",
+    "Resume Next",
+    "Resume Label L3",
+    "Resume L3",
+    "L3:",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Every 50 Goto L1",
+    "L1:"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "On Break Proc FOO",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Trap A=1",
+    "Trap Print 2"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Procedure FOO",
+    "Loop",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "DO without LOOP",
+    "creator": "DO without LOOP",
+    "pro": "DO without LOOP"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Procedure FOO",
+    "End Proc",
+    "Loop"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO",
+    "Procedure BAZ",
+    "End Proc",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Procedure not closed",
+    "creator": "Procedure not closed",
+    "pro": "Procedure not opened"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO : A=1",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Procedure's limits must be alone on a line",
+    "creator": "Procedure's limits must be alone on a line",
+    "pro": "Procedure's limits must be alone on a line"
+   }
+  },
+  {
+   "program": [
+    "LAB: Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Procedure's limits must be alone on a line",
+    "creator": "Procedure's limits must be alone on a line",
+    "pro": "Procedure's limits must be alone on a line"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO",
+    "If 1 : End Proc : End If",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Procedure's limits must be alone on a line",
+    "creator": "Procedure's limits must be alone on a line",
+    "pro": "Procedure's limits must be alone on a line"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO",
+    "End Proc : Next : Print 1"
+   ],
+   "result": {
+    "easy": "Procedure's limits must be alone on a line",
+    "creator": "Procedure's limits must be alone on a line",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Pop Proc"
+   ],
+   "result": {
+    "easy": "This instruction must be used within a procedure",
+    "creator": "This instruction must be used within a procedure",
+    "pro": "Procedure not opened"
+   }
+  },
+  {
+   "program": [
+    "FOO[1,A$]",
+    "Proc FOO[1,A$]",
+    "Procedure FOO[A,B$]",
+    "Shared C",
+    "If A=1",
+    "Pop Proc[2]",
+    "End If",
+    "End Proc[A+1]"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "FOO[1,A$]",
+    "Proc FOO[1,A$]",
+    "Procedure FOO[A,B$]",
+    "Shared C,D()",
+    "If A=1",
+    "Pop Proc[2]",
+    "End If",
+    "End Proc[A+1]"
+   ],
+   "result": {
+    "easy": "Array not dimensioned",
+    "creator": "Array not dimensioned",
+    "pro": "Array not dimensioned"
+   }
+  },
+  {
+   "program": [
+    "FOO[1]",
+    "Procedure FOO[B$]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A=1 : Data 1,2"
+   ],
+   "result": {
+    "easy": "This instruction must be alone on a line",
+    "creator": "This instruction must be alone on a line",
+    "pro": "This instruction must be alone on a line"
+   }
+  },
+  {
+   "program": [
+    "LAB: Data 1,2+3",
+    "Read A"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Data 1,,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Def Fn X(A,B)=A+B",
+    "Print Fn X(1,2)",
+    "Dim Q(3),R$(2,2)",
+    "Global Q()"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=1 : Def Fn X(A)=A"
+   ],
+   "result": {
+    "easy": "This instruction must be alone on a line",
+    "creator": "This instruction must be alone on a line",
+    "pro": "This instruction must be alone on a line"
+   }
+  },
+  {
+   "program": [
+    "Shared A"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Shared A : Rem hi"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Dim A(2)",
+    "For A(1)=1 To 2",
+    "Next A(1)"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "If 1 Then For I=1 To 2 : Next I",
+    "If 1 Then Do",
+    "Loop"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No jumps allowed into the middle of a loop"
+   }
+  },
+  {
+   "program": [
+    "FOO[1,2]",
+    "Procedure FOO[A,B]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  },
+  {
+   "program": [
+    "FOO[A$]",
+    "Procedure FOO[B$]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Proc FOO",
+    "Procedure FOO",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Proc FOO[1]",
+    "Procedure FOO[A]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO",
+    "Pop Proc[2]",
+    "End Proc"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Procedure FOO[A]",
+    "End Proc[A+1]"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  }
+ ],
+ "editions": {
+  "easy": {
+   "identity_record": "corpus/opening/profiles/easy-1.01.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "108c1bd8452bf1c910f2cbc17a4f7488d96696760d7faeaab7b7b42dd74a18e7",
+   "captures": {
+    "loop-crossing-if.png": "ca212b76c49fc57075857b3e5b9341c9e78a337caa5787cb2d726e867a7e0feb",
+    "on-break-proc.png": "57176d71f5f1946130ce38ad5b6019610f22d31d791547e61f391dc12b593d76"
+   }
+  },
+  "creator": {
+   "identity_record": "corpus/opening/profiles/creator-1.1.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "c9045afa08d662c9a2aebd648f613658d55572ced761af1a08b0fc7c8bff2247",
+   "captures": {
+    "loop-crossing-if.png": "92d13253473b4a989084885448bfe32a0b91ff7d38147f4dadb8e3f52edec315",
+    "on-break-proc.png": "8846b2b04d2d8ea17cd6c95a1ce62f636ce12018b0002b8862fe441e0787d221"
+   }
+  },
+  "pro": {
+   "identity_record": "corpus/opening/profiles/pro-2.00.json",
+   "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+   "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+   "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+   "captures": {
+    "loop-crossing-if.png": "d5f85227ad1b2eb80ec153d28d8f47b32bd61f0a08e85e88b91ed356617713cc",
+    "on-break-proc.png": "636a05091a9e9afc4a9fa182a4a2ab44952412267a39930c98313ee7ff17c3c6"
+   }
+  }
+ }
+}

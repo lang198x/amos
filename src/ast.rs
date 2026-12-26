@@ -22,14 +22,20 @@ use crate::kinds;
 
 mod expression;
 mod statement;
+mod structure;
 
 pub use expression::{
     Arguments, ArrayItem, BinaryExpr, Expression, FnCall, Function, Literal, Name, ParenExpr,
     UnaryExpr,
 };
 pub use statement::{
-    Assignment, Call, Cls, Else, ElseIf, End, IfBlock, IfLine, MenuText, Print, SourceFile,
-    Statement, Unsupported, WaitKey,
+    Assignment, Cls, Else, ElseIf, End, IfBlock, IfLine, MenuText, Print, SourceFile, Statement,
+    Unsupported, WaitKey,
+};
+pub use structure::{
+    Call, Data, DefFn, Dim, DoLoop, EndProc, Every, Exit, ForLoop, Global, Gosub, Goto, LabelDef,
+    LabelUse, Next, On, OnBreak, OnError, OnMenu, Parameters, Pop, PopProc, Procedure, RaiseError,
+    Read, RepeatLoop, Restore, Resume, Return, Shared, Target, Trap, Until, WhileLoop,
 };
 
 /// A typed view of a node.
@@ -93,8 +99,8 @@ fn children<T: View>(node: &SyntaxNode) -> impl Iterator<Item = T> + use<T> {
         .filter_map(T::cast)
 }
 
-/// The expressions between the node's own commas, or `None` for one that is
-/// left out. `To` also comes between arguments.
+/// The expressions between the node's own commas and commands, or `None` for
+/// one that is left out. `To` comes between arguments.
 fn listed(node: &SyntaxNode) -> Vec<Option<Expression>> {
     let mut values = Vec::new();
     let mut value = None;

@@ -51,8 +51,10 @@ fn instruction_forms_are_general_not_fixture_recognition() -> Result<(), ParseEr
 
 #[test]
 fn recovery_keeps_unsupported_and_later_supported_nodes() -> Result<(), ParseError> {
-    let parsed = parse("Do\nPrint 2\nPrit \"title\"\nEnd\n", Edition::AmosPro)?;
-    assert_eq!(parsed.diagnostics().len(), 2);
+    let parsed = parse("Wait 1\nPrint 2\nPrit \"title\"\nEnd\n", Edition::AmosPro)?;
+    // `Wait 1` is not supported, there is no procedure called `Prit`, and its
+    // argument has no brackets.
+    assert_eq!(parsed.diagnostics().len(), 3);
     assert!(matches!(
         &statements(&parsed)[..],
         [
@@ -67,11 +69,12 @@ fn recovery_keeps_unsupported_and_later_supported_nodes() -> Result<(), ParseErr
 
 #[test]
 fn a_form_outside_the_parser_does_not_pass() -> Result<(), ParseError> {
-    for source in ["Cls 0,1,2 To 3,4", "Wait 1", "Goto 10", "10 End", "A[1]"] {
+    for source in ["Cls 0,1,2 To 3,4", "Wait 1", "Ink 2"] {
         let checked = check(source, &PROFILE)?;
         assert_eq!(checked.status, CheckStatus::Unsupported, "{source}");
     }
     for source in [
+        "A[1]",
         "End If",
         "End 1",
         "Wait Key 1",

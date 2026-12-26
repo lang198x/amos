@@ -159,7 +159,7 @@ impl Parser<'_> {
         }
     }
 
-    fn close(&mut self) -> Result<(), Skip> {
+    pub(crate) fn close(&mut self) -> Result<(), Skip> {
         if self.eat(Command::RIGHT_BRACKET) {
             Ok(())
         } else {

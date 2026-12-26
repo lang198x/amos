@@ -95,7 +95,7 @@ Each step is its own pull request, and is useful without the next.
 4. **Parse expressions**: arithmetic, comparisons, functions and arrays. Then
    use them in assignments, `Print` and `If`, including `Else` and nesting.
    [Built](expressions.md).
-5. **Parse labels, procedures and loops.** [Designed](structure.md).
+5. **Parse labels, procedures and loops.** [Built](structure.md).
 6. **Parse commands from the edition's table**, with the number and kind of
    their arguments, instead of adding them one at a time.
 

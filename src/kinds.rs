@@ -93,7 +93,7 @@ kinds! {
     WAIT_KEY,
     /// `End`.
     END,
-    /// A statement that may call a procedure.
+    /// A call to a procedure, with or without `Proc`.
     CALL,
     /// A statement that this parser does not support yet.
     UNSUPPORTED,
@@ -107,7 +107,7 @@ kinds! {
     FUNCTION,
     /// `Fn`, the name of a function that the program defines, and any arguments.
     FN_CALL,
-    /// Arguments in their brackets.
+    /// Arguments in their brackets, which are square for a procedure.
     ARGUMENTS,
     /// An expression in brackets.
     PAREN_EXPR,
@@ -115,6 +115,70 @@ kinds! {
     UNARY_EXPR,
     /// Two values with an operator between them.
     BINARY_EXPR,
+    /// `For`, its statements and its `Next`.
+    FOR_LOOP,
+    /// `Next`, with or without the variable of its `For`.
+    NEXT,
+    /// `Repeat`, its statements and its `Until`.
+    REPEAT_LOOP,
+    /// `Until` and its condition.
+    UNTIL,
+    /// `While`, its condition, its statements and its `Wend`.
+    WHILE_LOOP,
+    /// `Do`, its statements and its `Loop`.
+    DO_LOOP,
+    /// `Exit` or `Exit If`.
+    EXIT,
+    /// A label where it is defined.
+    LABEL_DEF,
+    /// A label that something goes to.
+    LABEL_USE,
+    /// `Goto`, or a line number after `Then` or `Else`.
+    GOTO,
+    /// `Gosub`.
+    GOSUB,
+    /// `Return`.
+    RETURN,
+    /// `Pop`.
+    POP,
+    /// `On`, a value, and what to do for each.
+    ON,
+    /// `On Error`.
+    ON_ERROR,
+    /// `On Break Proc`.
+    ON_BREAK,
+    /// `On Menu`, and `On Menu On`, `On Menu Off` and `On Menu Del`.
+    ON_MENU,
+    /// `Every`, `Every On` or `Every Off`.
+    EVERY,
+    /// `Resume`, `Resume Next` or `Resume Label`.
+    RESUME,
+    /// `Error` and a number.
+    RAISE_ERROR,
+    /// `Trap` and the statement after it.
+    TRAP,
+    /// `Procedure`, its statements and its `End Proc`.
+    PROCEDURE,
+    /// The parameters of a procedure or a function, in their brackets.
+    PARAMETERS,
+    /// `End Proc`, with or without a value.
+    END_PROC,
+    /// `Pop Proc`, with or without a value.
+    POP_PROC,
+    /// `Shared` and its variables.
+    SHARED,
+    /// `Global` and its variables.
+    GLOBAL,
+    /// `Dim` and its arrays.
+    DIM,
+    /// `Data` and its values.
+    DATA,
+    /// `Read` and its variables.
+    READ,
+    /// `Restore`, with or without a label.
+    RESTORE,
+    /// `Def Fn` and what it works out.
+    DEF_FN,
 }
 
 /// Returns the name of a kind, such as `"IF_BLOCK"`, or `None` for a number
