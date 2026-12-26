@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.2.2**, separate from the highlighting
+The Rust parser preview is version **0.3.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.2.2 --locked`, or add
-`lang198x-amos = "0.2.2"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.2.2.md)
+`cargo install lang198x-amos --version 0.3.0 --locked`, or add
+`lang198x-amos = "0.3.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.3.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -39,10 +39,10 @@ unknown profiles cannot pass silently. The library exposes `parse` and `check`
 with typed statements, tokens and byte spans. Each implemented instruction lives
 in its own small Rust module under `src/instructions/`.
 
-## Look inside a saved program
+## Read a saved program
 
-AMOS saves programs as tokens, not text. `list` shows one as text, and `inspect`
-shows the parts of the file:
+AMOS saves programs as tokens, not text. `list` shows one as text, `check` reads
+it with the parser, and `inspect` shows the parts of the file:
 
 ```sh
 lang198x-amos list Example.AMOS
@@ -53,12 +53,16 @@ Print "Hello"
 Wait Key
 ```
 
-The text is what AMOS Professional's editor shows, as a
-[trial in version 2.00](corpus/editions/listing/pro/README.md) confirms.
-[Creator 1.1](corpus/editions/listing/creator/README.md) shows the same text.
-[Easy AMOS 1.01](corpus/editions/listing/easy/README.md) has its own names for
-two commands: its `Get Bob Palette` is listed as `Get Sprite Palette`, and its
-`Tutor` as a row of backslashes. If a part has no text, the listing marks its place, standard
+The text is what AMOS Professional's editor shows. To see another edition's, add
+`--edition`:
+
+| `--edition` | Release it stands for | Names that differ |
+| --- | --- | --- |
+| `easy` | [Easy AMOS 1.01](corpus/editions/listing/easy/README.md) | `Get Bob Palette` and `Tutor` |
+| `amos` | [AMOS The Creator 1.1](corpus/editions/listing/creator/README.md) | none |
+| `pro` | [AMOS Professional 2.00](corpus/editions/listing/pro/README.md) | none; this is the default |
+
+We compared listings with text saved by each of the three. If a part has no text, the listing marks its place, standard
 error says what is missing, and the command exits with 2. That happens with:
 
 - commands from extensions other than Music, Compact, Request, Compiler and
@@ -67,8 +71,20 @@ error says what is missing, and the command exits with 2. That happens with:
 - text outside plain ASCII, shown as `\xNN`. AMOS programs often use codes from
   AMOS's own fonts, so no standard encoding is right.
 
-`list` does not check the program. To check a complete listing, save it to a
-file and use `check`.
+To check a saved program, say which edition it is for. The file does not say:
+
+```sh
+lang198x-amos check --edition amos Example.AMOS
+```
+
+```text
+Example.AMOS: line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wait (and 1 more)
+```
+
+The line and column are in the listing, and the byte is in the saved file. Each
+kind of report appears once, where it first happens. The parser knows only the
+[few forms](docs/coverage.md) that it knows in a text listing, so expect
+`unsupported` reports for most real programs.
 
 To see the parts:
 

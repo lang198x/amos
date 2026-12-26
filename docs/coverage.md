@@ -5,7 +5,7 @@ parser to inspect the small set of forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.2.2; the table below describes current source,
+four grammars. Rust is 0.3.0; the table below describes current source,
 including the [Perfect 10 block](../decisions/perfect-ten-parser-slice.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
@@ -62,7 +62,18 @@ when some part has none, 1 when the file is damaged or is not an AMOS program,
 and 64 when it cannot read it. A 0 does not mean that `check` supports the
 listing, or that the program runs.
 
-For `check`, a profile must be explicit. The only enabled CLI profile is
+`check --edition` takes a saved program. It reports each kind of problem once,
+with a count, and exits as `check` does for text, with these additions:
+
+- It exits with 1 if the edition does not have a command, or the file is damaged
+  or is not an AMOS program.
+- It exits with 2 if any part has no text. That program never passes.
+
+An edition means one release: Easy AMOS 1.01, AMOS The Creator 1.1 or AMOS
+Professional 2.00. Another release, such as AMOS 1.3, can have commands that
+`check` calls missing.
+
+For `check --profile`, which takes a text listing, the profile must be explicit. The only enabled CLI profile is
 `amos-pro-2.00-observed`. Unknown releases do not default to it. Separate native
 trials cover Cls and the Perfect 10 block in Creator 1.1, Easy 1.01 and Pro 2.00. They do not enable CLI profiles or
 qualify other forms, revisions or extensions. See the

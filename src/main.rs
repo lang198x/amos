@@ -1,7 +1,11 @@
+mod edition;
 mod inspect;
 mod list;
+mod saved;
 
+use format198x_commodore_amiga_amos::{Edition, ParseError};
 use lang198x_amos::{CheckStatus, DiagnosticKind, Profile, check, location};
+use saved::Outcome;
 use std::{
     env, fs,
     io::{self, Write as _},
@@ -9,27 +13,26 @@ use std::{
 };
 
 const USAGE: &str = "\
-usage: lang198x-amos check --profile PROFILE FILE
+usage: lang198x-amos check --edition EDITION FILE
+       lang198x-amos check --profile PROFILE FILE
        lang198x-amos inspect FILE
-       lang198x-amos list FILE";
+       lang198x-amos list [--edition EDITION] FILE";
 
 fn run() -> Result<ExitCode, String> {
     let args: Vec<_> = env::args().skip(1).collect();
     if args.as_slice() == ["--help"] {
         println!(
-            "{USAGE}\n\ncheck: checks a text listing's supported source structure, not native runtime compatibility.\n  Profile: amos-pro-2.00-observed (no additional extension qualification)\n\ninspect: shows the parts of a program saved by AMOS. It does not read the program or change the file.\n\nlist: shows a program saved by AMOS as text, as AMOS Professional's editor would.\n  Exits with 2 if any part has no text. It does not check the program or change the file."
+            "{USAGE}\n\nEditions: easy (Easy AMOS 1.01), amos (AMOS The Creator 1.1), pro (AMOS Professional 2.00).\n  A saved program does not say which it is for.\n\ncheck --edition: checks a program saved by AMOS, and reports commands that the edition does not have.\n  A pass means that this tool knows every form in the program, not that the program runs.\n\ncheck --profile: checks a text listing's supported source structure, not native runtime compatibility.\n  Profile: amos-pro-2.00-observed (no additional extension qualification)\n\ninspect: shows the parts of a program saved by AMOS. It does not read the program or change the file.\n\nlist: shows a program saved by AMOS as text, as the edition's editor would. Without one, as AMOS Professional's.\n  Exits with 2 if any part has no text. It does not check the program or change the file."
         );
         return Ok(ExitCode::SUCCESS);
     }
-    if let [command, path] = args.as_slice()
-        && command == "inspect"
-    {
-        return inspect_file(path);
-    }
-    if let [command, path] = args.as_slice()
-        && command == "list"
-    {
-        return list_file(path);
+    let words: Vec<_> = args.iter().map(String::as_str).collect();
+    match words[..] {
+        ["inspect", path] => return inspect_file(path),
+        ["list", path] => return list_file(path, Edition::default()),
+        ["list", "--edition", name, path] => return list_file(path, edition::named(name)?.0),
+        ["check", "--edition", name, path] => return check_saved(path, name),
+        _ => {}
     }
     let [command, option, profile, path] = args.as_slice() else {
         return Err(USAGE.into());
@@ -86,9 +89,9 @@ fn inspect_file(path: &str) -> Result<ExitCode, String> {
     })
 }
 
-fn list_file(path: &str) -> Result<ExitCode, String> {
+fn list_file(path: &str, edition: Edition) -> Result<ExitCode, String> {
     let bytes = fs::read(path).map_err(|error| format!("{path}: cannot read: {error}"))?;
-    let listing = match list::list(&bytes) {
+    let listing = match list::list(&bytes, edition) {
         Ok(listing) => listing,
         Err(error) => {
             eprintln!("{path}: {error}");
@@ -111,6 +114,38 @@ fn list_file(path: &str) -> Result<ExitCode, String> {
     }
     eprint!("{path}: the listing is incomplete:\n{}", listing.notes());
     Ok(ExitCode::from(2))
+}
+
+fn check_saved(path: &str, name: &str) -> Result<ExitCode, String> {
+    let (edition, release) = edition::named(name)?;
+    let bytes = fs::read(path).map_err(|error| format!("{path}: cannot read: {error}"))?;
+    let listing = match list::list(&bytes, edition) {
+        Ok(listing) => listing,
+        Err(error) => {
+            eprintln!("{path}: {error}");
+            if error == ParseError::NotAmos {
+                eprintln!("For a text listing, use --profile.");
+            }
+            return Ok(ExitCode::from(1));
+        }
+    };
+    if let Some(error) = &listing.damage {
+        eprintln!("{path}: damaged, so not checked: {error}");
+        return Ok(ExitCode::from(1));
+    }
+    let report = saved::check(&listing, release);
+    eprint!("{}", report.describe(path, &listing.text));
+    Ok(match report.outcome {
+        Outcome::Supported => {
+            println!(
+                "supported source structure: {} statements; {release}; this does not show that the program runs",
+                report.statements
+            );
+            ExitCode::SUCCESS
+        }
+        Outcome::Unsupported => ExitCode::from(2),
+        Outcome::Wrong => ExitCode::from(1),
+    })
 }
 
 fn main() -> ExitCode {

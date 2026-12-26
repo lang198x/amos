@@ -87,11 +87,12 @@ fn run(
     bytes: &[u8],
 ) -> Result<std::process::Output, Box<dyn std::error::Error>> {
     let path = std::env::temp_dir().join(format!(
-        "lang198x-amos-{}-{subcommand}-{name}",
-        std::process::id()
+        "lang198x-amos-{}-{}-{name}",
+        std::process::id(),
+        subcommand.replace(' ', "")
     ));
     std::fs::write(&path, bytes)?;
-    let output = command().arg(subcommand).arg(&path).output();
+    let output = command().args(subcommand.split(' ')).arg(&path).output();
     let after = std::fs::read(&path);
     std::fs::remove_file(&path)?;
     assert_eq!(after?, bytes, "{subcommand} changed the file");
@@ -219,5 +220,108 @@ fn list_stops_at_damage_and_refuses_other_files() -> Result<(), Box<dyn std::err
     assert_eq!(text.status.code(), Some(1));
     assert!(text.stdout.is_empty());
     assert_eq!(command().arg("list").status()?.code(), Some(64));
+    Ok(())
+}
+
+/// Runs `check` on a saved program, and gives its exit code, output and errors.
+fn check_saved(
+    edition: &str,
+    name: &str,
+    bytes: &[u8],
+) -> Result<(Option<i32>, String, String), Box<dyn std::error::Error>> {
+    let output = run(&format!("check --edition {edition}"), name, bytes)?;
+    // The file's own name varies, so leave it out.
+    let errors = String::from_utf8(output.stderr)?;
+    let errors: String = errors
+        .lines()
+        .map(|line| {
+            line.split_once(": ")
+                .map_or(line, |(_, rest)| rest)
+                .to_owned()
+                + "\n"
+        })
+        .collect();
+    Ok((
+        output.status.code(),
+        String::from_utf8(output.stdout)?,
+        errors,
+    ))
+}
+
+const MULTI_WAIT: &[u8] = b"\x23\xD0";
+
+#[test]
+fn check_reads_a_saved_program() -> Result<(), Box<dyn std::error::Error>> {
+    let program = saved(&[PRINT_HI, PRINT_HI])?;
+    for (edition, release) in [
+        ("easy", "Easy AMOS 1.01"),
+        ("amos", "AMOS The Creator 1.1"),
+        ("pro", "AMOS Professional 2.00"),
+    ] {
+        let (code, text, errors) = check_saved(edition, "good", &program)?;
+        assert_eq!((code, errors.as_str()), (Some(0), ""));
+        assert!(text.contains("2 statements"), "{text}");
+        assert!(text.contains(release), "{text}");
+    }
+    Ok(())
+}
+
+#[test]
+fn check_says_where_in_the_listing_and_the_file() -> Result<(), Box<dyn std::error::Error>> {
+    // The first line takes 12 bytes after the 20 of the header. `Multi Wait`
+    // is then two bytes into a line of six.
+    let program = saved(&[PRINT_HI, MULTI_WAIT, MULTI_WAIT])?;
+    let unsupported = "line 2, column 1 (byte 34): unsupported: \
+        unresolved statement; may require procedure or extension analysis (and 1 more)\n";
+    let (code, _, errors) = check_saved("pro", "place", &program)?;
+    assert_eq!((code, errors.as_str()), (Some(2), unsupported));
+
+    let (code, _, errors) = check_saved("amos", "place", &program)?;
+    assert_eq!(code, Some(1));
+    let absent =
+        "line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wait (and 1 more)\n";
+    assert_eq!(errors, format!("{absent}{unsupported}"));
+    Ok(())
+}
+
+#[test]
+fn check_never_passes_what_it_cannot_read() -> Result<(), Box<dyn std::error::Error>> {
+    let extension = b"\0\x4E\x04\0\0\x06";
+    let accent = b"\x04\x76\0\x26\0\x02\xE9!";
+    let gaps = saved(&[PRINT_HI, extension, accent])?;
+    let (code, text, errors) = check_saved("pro", "gaps", &gaps)?;
+    assert_eq!((code, text.as_str()), (Some(2), ""));
+    // The marker itself is not reported as something in the program.
+    assert_eq!(
+        errors,
+        "line 2, column 1 (byte 34): unsupported: no text for command $0006 of extension 4\n\
+         line 3, column 8 (byte 46): unsupported: text outside ASCII\n"
+    );
+
+    let mut damaged = saved(&[PRINT_HI, PRINT_HI])?;
+    damaged[32] = 0xFF;
+    let (code, text, errors) = check_saved("pro", "damaged", &damaged)?;
+    assert_eq!((code, text.as_str()), (Some(1), ""));
+    assert!(errors.contains("damaged, so not checked"), "{errors}");
+
+    let (code, _, errors) = check_saved("pro", "text", b"Print \"Hello\"\n")?;
+    assert_eq!(code, Some(1));
+    assert!(errors.contains("use --profile"), "{errors}");
+    let (code, ..) = check_saved("latest", "edition", &gaps)?;
+    assert_eq!(code, Some(64));
+    Ok(())
+}
+
+#[test]
+fn list_uses_the_names_of_the_edition() -> Result<(), Box<dyn std::error::Error>> {
+    let program = saved(&[b"\x1B\xAE"])?;
+    let easy = run("list --edition easy", "names", &program)?;
+    assert_eq!(easy.stdout, b"Get Bob Palette \n");
+    for other in ["list", "list --edition amos", "list --edition pro"] {
+        assert_eq!(
+            run(other, "names", &program)?.stdout,
+            b"Get Sprite Palette \n"
+        );
+    }
     Ok(())
 }

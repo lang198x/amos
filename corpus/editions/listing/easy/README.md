@@ -15,7 +15,8 @@ Professional's.
 | [names.amos.txt](../names.amos.txt) | 13 | 10 | 0 | 3 |
 
 All four different lines use one of those commands. The listing does not mark
-them, because each has a name in Professional's table. Easy AMOS writes
+them, because each has a name in Professional's table. From version 0.3.0,
+`list --edition easy` shows Easy AMOS's names, and all 1,299 lines match. Easy AMOS writes
 `AMOS Basic V1.3` in the header, but we do not know that no other edition does,
 so `list` does not go by it.
 

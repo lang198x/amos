@@ -5,13 +5,13 @@ byte. Start with a file inspector, then connect complete text projections to
 the existing parser. Keep a native file's layout, readable text and language
 analysis as three distinct results. None proves that a program will run.
 
-The first two of the [four stages](qualification.md) are built. The listing has
+The first two of the [four stages](qualification.md) are built, and the third has begun. The listing has
 had its trials in [Professional 2.00](../../corpus/editions/listing/pro/README.md),
 [Creator 1.1](../../corpus/editions/listing/creator/README.md) and
 [Easy 1.01](../../corpus/editions/listing/easy/README.md). It matches the first two
 in full, and Easy apart from two command names. Format198x's reader splits a file into its header, program
 and banks, and lists the program. `lang198x-amos inspect` and `list` show the
-results. Analysis and an editor view are still proposals. This follows the
+results, and `check --edition` reads the listing with the parser. An editor view is still a proposal. This follows the
 [three-edition trials](../../corpus/editions/perfect-ten/README.md), which test
 typed text, and the earlier
 [Easy Save/Load trial](../../corpus/editions/save-load/easy/README.md).
@@ -84,6 +84,6 @@ conflict with the agreed boundary and is not proposed.
 - [Placement decision](https://github.com/format198x/format198x/blob/main/decisions/commodore-amiga-amos.md): kept in Format198x, with the reader.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
-The next step is analysis of a listed program with the existing parser. The
-[plan](analysis.md) gives the steps. Native writing, compilation, execution, bank decoding,
+The next step is a parser that knows more of the language. The
+[plan](analysis.md) gives the order. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.
