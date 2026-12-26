@@ -53,13 +53,15 @@ Print "Hello"
 Wait Key
 ```
 
-The text is what AMOS Professional's editor shows. A program from an older
+The text is what AMOS Professional's editor shows, as a
+[trial in version 2.00](corpus/editions/listing/pro/README.md) confirms. A program from an older
 edition should list the same way, but we have not yet compared one with text
 from that edition. If a part has no text, the listing marks its place, standard
 error says what is missing, and the command exits with 2. That happens with:
 
 - commands from extensions other than Music, Compact, Request, Compiler and
   IOPorts;
+- double-precision numbers, which a program has after `Set Double Precision`;
 - procedures that are machine code, or that their author locked;
 - text outside plain ASCII, shown as `\xNN`. AMOS programs often use codes from
   AMOS's own fonts, so no standard encoding is right.

@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-26",
+  "scope": "Two authored files, merged as text, then saved by AMOS Professional 2.00 both as a program and as text. Listing only: the lines need not form a program that runs. No claim for other editions or for extensions outside the lister's tables.",
+  "identity_record": "corpus/opening/profiles/pro-2.00.json",
+  "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+  "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+  "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+  "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+  "lister": "lang198x-amos 0.2.0 from crates.io",
+  "cases": [
+    {
+      "case": "single",
+      "source": "single.amos.txt",
+      "source_sha256": "cb1a8def190086f70d538c01bfb8070f98b92d933864ff443b1b22ebffb8d387",
+      "native_sha256": "d8ed7cbba5c8906ae1a0b377545962d1beaeac5cd937d18744a40fc6722dab45",
+      "native_text_sha256": "c453ddabc5e9be05dcfbe7c0adf8542eae186caf487f913ac747b4772d1e3f08",
+      "lines": 1286,
+      "identical_lines": 1286,
+      "marked_gaps": 0,
+      "different_lines": 0
+    },
+    {
+      "case": "double",
+      "source": "double.amos.txt",
+      "source_sha256": "02e6ddf9188b5b2a4308b49df7d14354630a5e3988dd6e161bd078c3b3ff4849",
+      "native_sha256": "8a094e75578fe70203dcc90819c0abec03a23c374d59779abd6910f61961f388",
+      "native_text_sha256": "a2a5cb4e70ccdf3a6bed01b1cd41d37c094783f9761e618ced52412442fe3921",
+      "lines": 987,
+      "identical_lines": 857,
+      "marked_gaps": 130,
+      "different_lines": 0
+    }
+  ],
+  "loaded_capture_sha256": "7e948250e10a3c4e85d7804e99e6ba8dce5f232ed54f5daa4219d535d5677ea0"
+}
