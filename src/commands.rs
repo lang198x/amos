@@ -3,7 +3,9 @@
 //! Source: `Tokenise` in AMOS Professional's editor, `+Edit.s`, in the
 //! publisher's released source.
 
-use format198x_commodore_amiga_amos::{Command as Entry, EXTENSIONS, Edition, parameters};
+use format198x_commodore_amiga_amos::{
+    Command as Entry, EXTENSIONS, Edition, Extension, OTHER_EXTENSIONS, parameters,
+};
 
 /// One of the ways to use a command, in the notation of AMOS's table.
 #[derive(Debug, Clone, Copy)]
@@ -254,17 +256,19 @@ pub(crate) struct Commands {
 
 impl Commands {
     pub(crate) fn new(edition: Edition) -> Self {
-        Self::build(edition, edition.commands())
+        Self::build(edition, edition.commands(), &[])
     }
 
     /// Every edition's commands, by the names that this one gives them.
     ///
     /// A saved program can hold a command that `edition` does not have. It is
-    /// one command all the same.
+    /// one command all the same. It can also hold commands from extensions that
+    /// were sold separately. In plain text, their names could be the program's
+    /// own, so `new` leaves them out.
     pub(crate) fn all(edition: Edition) -> Self {
         let later = Edition::AmosPro.commands();
         let later = later.filter(|command| !edition.has_command(command.code));
-        Self::build(edition, edition.commands().chain(later))
+        Self::build(edition, edition.commands().chain(later), OTHER_EXTENSIONS)
     }
 
     /// Whether `Min` and `Max` can compare strings.
@@ -277,9 +281,13 @@ impl Commands {
         self.edition == Edition::AmosPro
     }
 
-    fn build(edition: Edition, built_in: impl Iterator<Item = &'static Entry<'static>>) -> Self {
+    fn build(
+        edition: Edition,
+        built_in: impl Iterator<Item = &'static Entry<'static>>,
+        others: &'static [Extension<'static>],
+    ) -> Self {
         let built_in = built_in.map(|command| (command.name, command.code, 0));
-        let extensions = EXTENSIONS.iter().flat_map(|extension| {
+        let extensions = EXTENSIONS.iter().chain(others).flat_map(|extension| {
             let commands = extension.commands.iter();
             commands.map(|command| (command.name, command.code, extension.slot))
         });
