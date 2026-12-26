@@ -1,8 +1,8 @@
 //! `list`: show a saved AMOS program as text.
 
 use format198x_commodore_amiga_amos::{
-    AmosFile, BodyError, Edition, HiddenKind, Line, Lister, NameKind, ParseError, Piece, Record,
-    TokenKind,
+    AmosFile, BodyError, EXTENSIONS, Edition, HiddenKind, Line, Lister, NameKind, OTHER_EXTENSIONS,
+    ParseError, Piece, Record, TokenKind,
 };
 use lang198x_amos::{Word, WordKind};
 use std::{collections::BTreeMap, fmt::Write as _};
@@ -45,7 +45,8 @@ pub struct Missing {
 /// byte that is not a visible character there is shown as `\xNN`.
 pub fn list(bytes: &[u8], edition: Edition) -> Result<Listing, ParseError> {
     let file = AmosFile::parse(bytes)?;
-    let lister = Lister::default().for_edition(edition);
+    let extensions: Vec<_> = EXTENSIONS.iter().chain(OTHER_EXTENSIONS).copied().collect();
+    let lister = Lister::with_extensions(&extensions).for_edition(edition);
     let mut listing = Listing::default();
     for record in file.records() {
         match record {

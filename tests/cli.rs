@@ -169,7 +169,7 @@ fn list_gives_text_that_check_can_read() -> Result<(), Box<dyn std::error::Error
 
 #[test]
 fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
-    let extension = b"\0\x4E\x04\0\0\x06";
+    let extension = b"\0\x4E\x0C\0\0\x06";
     let codes = b"\x04\x76\0\x26\0\x04\xE9\x80\xAD!";
     let listed = run("list", "gaps", &saved(&[extension, extension, codes])?)?;
     assert_eq!(listed.status.code(), Some(2));
@@ -178,21 +178,53 @@ fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
             .lines()
             .collect::<Vec<_>>(),
         [
-            "[command $0006 of extension 4]",
-            "[command $0006 of extension 4]",
+            "[command $0006 of extension 12]",
+            "[command $0006 of extension 12]",
             "Print \"é\\x80\\xAD!\"",
         ]
     );
     let notes = String::from_utf8(listed.stderr)?;
     assert!(notes.contains("the listing is incomplete"), "{notes}");
     assert!(
-        notes.contains("command $0006 of extension 4, 2 times"),
+        notes.contains("command $0006 of extension 12, 2 times"),
         "{notes}"
     );
     assert!(
         notes.contains(r"characters shown as \xNN, 2 times"),
         "{notes}"
     );
+    Ok(())
+}
+
+#[test]
+fn separate_extensions_are_named_in_saved_programs() -> Result<(), Box<dyn std::error::Error>> {
+    let number = |value: u8| [0, 0x3E, 0, 0, 0, value];
+    let shuffle = |values: &[u8]| {
+        let mut tokens = b"\0\x4E\x09\0\0\x16".to_vec();
+        for (at, &value) in values.iter().enumerate() {
+            if at > 0 {
+                tokens.extend([0, 0x5C]);
+            }
+            tokens.extend(number(value));
+        }
+        tokens
+    };
+    let load_3d = b"\0\x4E\x04\0\0\x16\0\x26\0\x02oe";
+    let good = saved(&[load_3d, &shuffle(&[5, 52, 1])])?;
+    let listed = run("list", "separate", &good)?;
+    assert_eq!(listed.status.code(), Some(0));
+    assert_eq!(
+        String::from_utf8(listed.stdout)?,
+        "Td Load \"oe\"\nShuffle 5,52,1\n"
+    );
+    let (code, _, errors) = check_saved("pro", "separate", &good)?;
+    assert_eq!((code, errors.as_str()), (Some(0), ""));
+    // Their values are checked too.
+    let (code, _, errors) = check_saved("pro", "values", &saved(&[&shuffle(&[5, 52])])?)?;
+    assert_eq!(code, Some(1), "{errors}");
+    // In plain text, `Range` may be the program's own name.
+    let text = lang198x_amos::parse("Range=1", lang198x_amos::Edition::AmosPro)?;
+    assert!(text.diagnostics().is_empty());
     Ok(())
 }
 
@@ -308,7 +340,7 @@ fn check_says_where_in_the_listing_and_the_file() -> Result<(), Box<dyn std::err
 
 #[test]
 fn check_never_passes_what_it_cannot_read() -> Result<(), Box<dyn std::error::Error>> {
-    let extension = b"\0\x4E\x04\0\0\x06";
+    let extension = b"\0\x4E\x0C\0\0\x06";
     // A name cannot hold an accent.
     let name = b"\x04\x76\0\x06\0\0\x02\0\xE9\0";
     let gaps = saved(&[PRINT_HI, extension, name])?;
@@ -317,7 +349,7 @@ fn check_never_passes_what_it_cannot_read() -> Result<(), Box<dyn std::error::Er
     // The marker itself is not reported as something in the program.
     assert_eq!(
         errors,
-        "line 2, column 1 (byte 34): unsupported: no text for command $0006 of extension 4\n\
+        "line 2, column 1 (byte 34): unsupported: no text for command $0006 of extension 12\n\
          line 3, column 7 (byte 46): unsupported: text outside ASCII\n"
     );
 

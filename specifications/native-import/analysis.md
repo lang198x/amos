@@ -100,9 +100,32 @@ Each step is its own pull request, and is useful without the next.
    their arguments, instead of adding them one at a time. [Built](commands.md).
 7. **Read text outside ASCII**, such as accents in comments and strings.
    [Built](text.md).
+8. **Name the commands of AMOS 3D, TOME and AMOS Club.**
+   [Built](#extensions-sold-separately).
 
 Steps 4 to 6 change the parser's public types, so each needs a short design of
 its own first.
+
+## Extensions sold separately
+
+After step 7, 19 of the private files were held back by commands from extensions in
+slots 4, 7 and 9. [Release 0.8.0](../../docs/releases/rust-0.8.0.md) names them.
+
+**A name can be checked by its size.** A command's code is its place in the
+extension's table. Each entry there takes 4 bytes, the name, what it takes, and an
+end mark, made up to an even number. So `Map View`, which takes `x,y To x,y`, needs 22
+bytes, and the next code in use is 22 further on.
+
+- **AMOS 3D:** all 31 codes in the files are in the table in its released source.
+- **TOME:** the names in its manual fit all 21 codes. For 16, the space to the next
+  command is exact. The other four, `Map Y`, `Map Brik`, `Paste Brik` and `Briks`, have
+  unseen commands after them. `Map Check` is the last code, so nothing follows it to
+  measure. A map editor calls it while it shows "Checking Map".
+- **AMOS Club:** the files use one code, which is `Shuffle` in the printed source.
+
+With the names, all 19 files passed `check`, which also compares the number and type
+of the values at every use. That makes 584 supported in full, 13 unsupported, 19
+called invalid, and 4 damaged or not a program.
 
 ## How we will know it works
 
@@ -116,5 +139,5 @@ its own first.
 
 ## Not included
 
-Running or compiling programs, writing AMOS files, reading banks, new
-extensions, and an editor view.
+Running or compiling programs, writing AMOS files, reading banks, and an editor
+view.

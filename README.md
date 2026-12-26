@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.7.0**, separate from the highlighting
+The Rust parser preview is version **0.8.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.7.0 --locked`, or add
-`lang198x-amos = "0.7.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.7.0.md)
+`cargo install lang198x-amos --version 0.8.0 --locked`, or add
+`lang198x-amos = "0.8.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.8.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -66,8 +66,9 @@ The text is what AMOS Professional's editor shows. To see another edition's, add
 We compared listings with text saved by each of the three. If a part has no text, the listing marks its place, standard
 error says what is missing, and the command exits with 2. That happens with:
 
-- commands from extensions other than Music, Compact, Request, Compiler and
-  IOPorts;
+- commands from extensions other than Music, Compact, Request, Compiler, IOPorts,
+  AMOS 3D, TOME and AMOS Club. A program gives only an extension's slot number, so
+  the names are [those of the usual one](docs/releases/rust-0.8.0.md);
 - procedures that are machine code, or that their author locked;
 - characters shown as `\xNN`, such as AMOS's own drawing characters. Accented
   letters are shown as they are, because all three editions
@@ -85,7 +86,7 @@ Example.AMOS: line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wai
 
 The line and column are in the listing, and the byte is in the saved file. Each
 kind of report appears once, where it first happens. The parser reads
-[almost every AMOS command](docs/coverage.md), and fully supports 565 of the 620
+[almost every AMOS command](docs/coverage.md), and fully supports 584 of the 620
 private AMOS files that we tried. Any character can be in a string or a comment.
 
 To see the parts:

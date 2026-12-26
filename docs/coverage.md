@@ -5,7 +5,7 @@ parser to inspect the forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.7.0; the table below describes current source,
+four grammars. Rust is 0.8.0; the table below describes current source,
 including [commands from AMOS's own table](../specifications/native-import/commands.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
@@ -25,7 +25,7 @@ See [release evidence](releases/0.3.0.md) for the published assets.
 | Data and names | `Data`, `Read`, `Restore`, `Dim`, `Shared`, `Global` and `Def Fn`. |
 
 `Include` is unsupported, and so is a command from an extension that we have no
-names for. The parser keeps their source. It does not run code, check whether a value
+names for. In a saved program, we have them for AMOS 3D, TOME and AMOS Club too. The parser keeps their source. It does not run code, check whether a value
 is in range, or look for an array's `Dim`.
 
 **Values must be of the right type.** AMOS has two, numbers and strings, and does
