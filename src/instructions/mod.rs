@@ -1,37 +1,36 @@
-mod assignment;
+//! The statements that the parser supports, one in each file.
+
+use crate::commands::Command;
+use crate::kinds;
+use crate::parser::{Parser, Skip};
+
+pub(crate) mod assignment;
 mod cls;
 mod end;
-pub(crate) mod if_block;
+mod if_statement;
+mod menu_text;
 mod print;
 mod wait_key;
 
-use crate::diagnostic::Diagnostic;
-use crate::draft::StatementKind;
-use crate::expression;
-use crate::token::{Token, TokenKind};
-
-pub(crate) fn parse(
-    source: &str,
-    head: &Token,
-    args: &[&Token],
-    diagnostics: &mut Vec<Diagnostic>,
-) -> StatementKind {
-    if head.kind != TokenKind::Word {
-        return StatementKind::Unsupported;
-    }
-    match source[head.span.clone()].to_ascii_lowercase().as_str() {
-        "cls" => cls::parse(args),
-        "print" => print::parse(args),
-        "wait" => wait_key::parse(source, args),
-        "end" => end::parse(args),
-        "if" | "then" | "else" | "do" | "loop" | "for" | "next" | "repeat" | "until" | "while"
-        | "wend" | "procedure" => StatementKind::Unsupported,
-        _ if args
-            .first()
-            .is_some_and(|token| expression::text(source, token, "=")) =>
-        {
-            assignment::parse(source, head, args, diagnostics)
+/// Reads the statement that starts with `command`, which comes next.
+pub(crate) fn parse(parser: &mut Parser<'_>, command: Command) -> Result<(), Skip> {
+    match command {
+        Command::IF => if_statement::parse(parser),
+        Command::PRINT | Command::PRINT_TO_FILE => print::parse(parser, command),
+        Command::MENU_TEXT => menu_text::parse(parser),
+        Command::CLS => cls::parse(parser),
+        Command::WAIT_KEY => wait_key::parse(parser),
+        Command::END => end::parse(parser),
+        _ if command.is_reserved_variable() => assignment::parse_reserved(parser),
+        _ if !command.is_word() => Err(parser.unexpected("a statement cannot start here")),
+        _ => {
+            let name = parser.next_name();
+            parser.unsupported(format!("{name} is not supported yet"));
+            parser.start(kinds::UNSUPPORTED);
+            parser.bump();
+            parser.rest();
+            parser.finish();
+            Ok(())
         }
-        _ => StatementKind::UnresolvedInvocation,
     }
 }

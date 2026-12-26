@@ -2,8 +2,8 @@
 #![allow(dead_code)]
 
 use lang198x_amos::ast::{SourceFile, Statement, View};
-use lang198x_amos::syntax::{Parse, SyntaxElement};
-use lang198x_amos::{Profile, check, kinds, parse};
+use lang198x_amos::syntax::{Parse, SyntaxElement, SyntaxKind, SyntaxToken};
+use lang198x_amos::{Edition, Profile, Word, WordKind, check, kinds, parse, parse_saved};
 
 /// The program's statements. Those inside a block belong to the block.
 pub fn statements(parse: &Parse) -> Vec<Statement> {
@@ -44,12 +44,45 @@ pub fn parsed_contract(source: &str, parse: &Parse) {
     }
 }
 
+/// The words of a program as it was split.
+pub fn words(parse: &Parse) -> Vec<Word> {
+    let tokens = parse.tree().root().descendants();
+    let tokens = tokens.filter_map(SyntaxElement::into_token);
+    let words = tokens
+        .filter(|token| !matches!(token.kind(), SyntaxKind::WHITESPACE | SyntaxKind::NEWLINE));
+    let word = |token: SyntaxToken| {
+        let range = token.text_range();
+        Word {
+            span: range.start().to_usize()..range.end().to_usize(),
+            kind: match token.kind() {
+                kinds::IDENT => WordKind::Name,
+                kinds::LABEL => WordKind::Label,
+                kinds::DECIMAL => WordKind::Decimal,
+                _ => WordKind::Other,
+            },
+        }
+    };
+    words.map(word).collect()
+}
+
 pub fn source_contract(source: &str) {
-    let Ok(first) = parse(source) else {
+    let Ok(first) = parse(source, Edition::AmosPro) else {
         panic!("the source is short")
     };
     parsed_contract(source, &first);
-    assert_eq!(Ok(&first), parse(source).as_ref(), "same every time");
+    assert_eq!(
+        Ok(&first),
+        parse(source, Edition::AmosPro).as_ref(),
+        "same every time"
+    );
+    for edition in [Edition::EasyAmos, Edition::Amos] {
+        let Ok(other) = parse(source, edition) else {
+            panic!("the source is short")
+        };
+        parsed_contract(source, &other);
+    }
+    let again = parse_saved(source, Edition::AmosPro, &words(&first));
+    assert_eq!(Ok(&first), again.as_ref(), "its own words change nothing");
     for id in ["amos-pro-2.00-observed", "unknown-edition"] {
         let profile = Profile {
             id,

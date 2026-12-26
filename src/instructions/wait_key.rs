@@ -1,14 +1,11 @@
-use crate::draft::StatementKind;
-use crate::token::{Token, TokenKind};
+//! `Wait Key`, which takes nothing.
 
-pub(super) fn parse(source: &str, args: &[&Token]) -> StatementKind {
-    match args {
-        [key]
-            if key.kind == TokenKind::Word
-                && source[key.span.clone()].eq_ignore_ascii_case("Key") =>
-        {
-            StatementKind::WaitKey
-        }
-        _ => StatementKind::Unsupported,
-    }
+use crate::kinds;
+use crate::parser::{Parser, Skip};
+
+pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    parser.start(kinds::WAIT_KEY);
+    parser.bump();
+    parser.finish();
+    Ok(())
 }

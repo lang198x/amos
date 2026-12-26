@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-26",
+  "scope": "Two authored programs, typed into each editor. The first was run with F1 and the second tested with F2. No claim about other expressions, revisions or extensions.",
+  "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+  "sources": {
+    "examples.amos.txt": "6b7a1b3e6301d5c1beecdaffdfae4d59ca7c769f152f5aa418dc63dd3ab1f1b9",
+    "not-bracket.amos.txt": "efc13730027d36e7b88fb9680700d6ac58a0a67528299558d9406faa424da5fe"
+  },
+  "printed": [
+    7,
+    4,
+    1,
+    -1,
+    0,
+    -1,
+    7,
+    13
+  ],
+  "editions": {
+    "easy": {
+      "identity_record": "corpus/opening/profiles/easy-1.01.json",
+      "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+      "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+      "runtime_media_sha256": "108c1bd8452bf1c910f2cbc17a4f7488d96696760d7faeaab7b7b42dd74a18e7",
+      "examples": "printed the eight values above",
+      "wait_two_spaces_key": "shown as 'Wait KEY'; stopped with 'Illegal function call'",
+      "not_bracket": "Syntax error",
+      "captures": {
+        "editor.png": "65d99d245dd7188de6c1691d56e85e10b3aa1457e707e05e2e5dfc539ed405e5",
+        "results.png": "e7338c675bf06a9b169b199c6ff7f54f9e66cff2d14fe54dd54d38dae8de4969",
+        "not-bracket.png": "57c1acefcdb654df8c22d7066f66632fbc4b00fc2955c2a875392e5d6a9843ea"
+      }
+    },
+    "creator": {
+      "identity_record": "corpus/opening/profiles/creator-1.1.json",
+      "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+      "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+      "runtime_media_sha256": "c9045afa08d662c9a2aebd648f613658d55572ced761af1a08b0fc7c8bff2247",
+      "examples": "printed the eight values above",
+      "wait_two_spaces_key": "shown as 'Wait KEY'; stopped with 'Illegal function call'",
+      "not_bracket": "Syntax error",
+      "captures": {
+        "editor.png": "745211c17c2d9a2c61e820f78c9775c2bae6a213087ba6d23dc2bc2100ef046b",
+        "results.png": "70ac1019faf219df7b78cc228e0741da44d8c6bdf68e894665d16749e94b60a5",
+        "not-bracket.png": "80af1d9cd1e4e68241bb50b244bd07e5e8d8a9a37398b1362a1466304e8351d3"
+      }
+    },
+    "pro": {
+      "identity_record": "corpus/opening/profiles/pro-2.00.json",
+      "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+      "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+      "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+      "examples": "printed the eight values above",
+      "wait_two_spaces_key": "shown as 'Wait KEY'; ran on",
+      "not_bracket": "Syntax error",
+      "captures": {
+        "editor.png": "b30e0056e1d62995bc5e10cd70bb1f4e70057ed4021d4d060c131248d13b2228",
+        "results.png": "b3e92052b5eb2c0dc969c15f7bddbe1b1eecee44d44b9e2d896df90131a5d92b",
+        "not-bracket.png": "899b8de11f6b56e10556a48bdc93b90e1da8517f14412a7388ccaa4023a89d33"
+      }
+    }
+  }
+}

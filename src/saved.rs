@@ -3,7 +3,7 @@
 use crate::list::{Listing, OUTSIDE_ASCII};
 use lang198x_amos::ast::{SourceFile, View as _};
 use lang198x_amos::syntax::Parse;
-use lang198x_amos::{DiagnosticKind, ParseError, location, parse};
+use lang198x_amos::{DiagnosticKind, Edition, ParseError, location, parse_saved};
 use std::fmt::Write as _;
 
 /// What a check found, worst last.
@@ -70,7 +70,7 @@ impl Report {
 
 /// Checks a listing for the edition it was made for. `release` is that
 /// edition's name in a message.
-pub fn check(listing: &Listing, release: &str) -> Result<Report, ParseError> {
+pub fn check(listing: &Listing, edition: Edition, release: &str) -> Result<Report, ParseError> {
     let mut report = Report {
         outcome: Outcome::Supported,
         statements: 0,
@@ -94,7 +94,7 @@ pub fn check(listing: &Listing, release: &str) -> Result<Report, ParseError> {
             listing.byte_at(missing.first),
         );
     }
-    let program = parse(&listing.text)?;
+    let program = parse_saved(&listing.text, edition, &listing.words)?;
     report.statements = statements(&program);
     for diagnostic in program.diagnostics() {
         let at = diagnostic.range().start().to_usize();

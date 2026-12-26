@@ -1,10 +1,10 @@
 # Design: expressions, assignments, Print and If
 
-**Status:** accepted, 2026-12-26. Nothing here is built yet. This is step 4 of the
-[plan](analysis.md).
+**Status:** built, 2026-12-26, for version 0.4.0. This is step 4 of the
+[plan](analysis.md), and [what we found](#what-we-found) is at the end.
 
-The parser will read any AMOS expression, and use it in assignments, `Print` and
-`If`. Two things come first: a parser that splits words as AMOS does, and a move
+The parser reads any AMOS expression, and uses it in assignments, `Print` and
+`If`. Two things came first: a parser that splits words as AMOS does, and a move
 to the syntax tree that our other languages use.
 
 ## AMOS's rules differ from most languages
@@ -27,19 +27,18 @@ numbers the answer can change:
 | --- | --- | ---: | ---: |
 | `7*3/2` | `7*(3/2)` | 7 | 10 |
 | `-2^2` | `(-2)^2` | 4 | -4 |
-| `Not A=1 and B=2` | `Not (A=1 and B=2)` | | `(Not A=1) and B=2` |
+| `Not A=1 and B=2`, with A=2 and B=1 | `Not (A=1 and B=2)` | -1 | 0 |
 
 - **The same operator twice** is worked out from left to right.
 - **A minus sign** belongs to the one value after it. Two in a row are an error.
-- **`Not`** takes everything after it, up to the closing bracket or the end of
-  the expression.
+- **`Not`** takes everything after it, up to a comma or the end of the
+  expression. If it reaches a closing bracket, AMOS reports a syntax error.
 
 **`If` has two forms.** With `Then`, it ends at the end of the line. Without, it
 ends at `End If`, which can be on the same line: `If A=1 : B=2 : End If`. Real
 programs use both, and `Else If`.
 
-The results in the table are worked out from the source. We will run these
-expressions in all three editors before we rely on them.
+[All three editors](../../corpus/editions/expressions/README.md) give these results.
 
 ## Splitting words as AMOS does
 
@@ -94,3 +93,43 @@ Each is its own pull request:
 
 We will give the new count of fully supported programs, whatever it is. It may
 stay low, because most programs also use commands that wait for step 6.
+
+## What we found
+
+We built parts 3 to 5 in one pull request, because the parser cannot use the new
+words without the new expressions.
+
+**The words match.** Of 184,007 lines in the 616 private programs that we can
+read, 183,968 split exactly as AMOS saved them. We left out 657 more that have a
+part with no text. The other 39 lines all have a reason:
+
+- A name that became a command in a later edition, or `Else` then `If`, which
+  AMOS Professional reads as `Else If`.
+- A carriage return inside a comment, on two lines.
+
+A saved program records how it was split, so `check --edition` now uses that, and
+these lines read correctly too.
+
+So a saved program and its text can now give different reports. Of the seven files
+saved by the three editors, six do. A text listing is always split with AMOS
+Professional's commands, so `MULTI Wait` from The Creator, a variable and then
+`Wait`, is read as Professional's `Multi Wait`.
+
+**Every use of the new forms is read.** Checked as `pro`:
+
+| Result | Files |
+| --- | ---: |
+| Supported in full | 3 |
+| Unsupported | 612 |
+| Called invalid | 1 |
+| Damaged or not a program | 4 |
+
+- The invalid file holds `If Y(N)64 Then Y(N)64`, which has no operator between
+  `Y(N)` and `64`.
+- What is left is for later steps: 90,813 uses of commands, 10,806 procedure
+  calls and 7,237 labels.
+- Still only 3 files are supported in full, because almost every program uses one
+  of those.
+
+**AMOS surprised us twice.** `(Not A)` is a syntax error, and a command's name
+takes only one space where it has one.

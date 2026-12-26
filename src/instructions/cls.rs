@@ -1,12 +1,24 @@
-use crate::draft::{Expression, StatementKind};
-use crate::token::{Token, TokenKind};
+//! `Cls`, with or without a colour. The form that clears part of a screen is
+//! not supported yet.
 
-pub(super) fn parse(args: &[&Token]) -> StatementKind {
-    match args {
-        [] => StatementKind::Cls { colour: None },
-        [colour] if colour.kind == TokenKind::Integer => StatementKind::Cls {
-            colour: Some(Expression::IntegerLiteral(colour.span.clone())),
-        },
-        _ => StatementKind::Unsupported,
-    }
+use crate::commands::Command;
+use crate::kinds;
+use crate::parser::{Parser, Skip};
+
+pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    parser.start(kinds::CLS);
+    parser.bump();
+    let result = if parser.at_statement_end() {
+        Ok(())
+    } else {
+        parser.expression().and_then(|()| {
+            if parser.at(Command::COMMA) {
+                Err(parser.unsupported("Cls for part of a screen is not supported yet"))
+            } else {
+                Ok(())
+            }
+        })
+    };
+    parser.finish();
+    result
 }

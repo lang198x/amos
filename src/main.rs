@@ -136,7 +136,8 @@ fn check_saved(path: &str, name: &str) -> Result<ExitCode, String> {
         eprintln!("{path}: damaged, so not checked: {error}");
         return Ok(ExitCode::from(1));
     }
-    let report = saved::check(&listing, release).map_err(|error| format!("{path}: {error}"))?;
+    let report =
+        saved::check(&listing, edition, release).map_err(|error| format!("{path}: {error}"))?;
     eprint!("{}", report.describe(path, &listing.text));
     Ok(match report.outcome {
         Outcome::Supported => {

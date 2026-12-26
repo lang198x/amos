@@ -1,10 +1,11 @@
-use crate::draft::StatementKind;
-use crate::token::Token;
+//! `End`, which takes nothing.
 
-pub(super) fn parse(args: &[&Token]) -> StatementKind {
-    if args.is_empty() {
-        StatementKind::End
-    } else {
-        StatementKind::Unsupported
-    }
+use crate::kinds;
+use crate::parser::{Parser, Skip};
+
+pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    parser.start(kinds::END);
+    parser.bump();
+    parser.finish();
+    Ok(())
 }

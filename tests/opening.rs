@@ -3,7 +3,7 @@ mod invariants;
 
 use invariants::{statements, text};
 use lang198x_amos::ast::{Expression, Statement};
-use lang198x_amos::{CheckStatus, ParseError, Profile, check, parse};
+use lang198x_amos::{CheckStatus, Edition, ParseError, Profile, check, parse};
 
 const PROFILE: Profile<'_> = Profile {
     id: "amos-pro-2.00-observed",
@@ -27,16 +27,17 @@ fn maintained_message_builds_typed_nodes() -> Result<(), ParseError> {
         panic!("unexpected statements: {nodes:?}")
     };
     assert!(matches!(cls.colour(), Some(Expression::Literal(_))));
-    let Some(Expression::Literal(value)) = print.value() else {
+    let values: Vec<_> = print.values().collect();
+    let [Expression::Literal(value)] = &values[..] else {
         panic!("expected literal Print")
     };
-    assert_eq!(text(&value), "\"BANK OR RISK\"");
+    assert_eq!(text(value), "\"BANK OR RISK\"");
     Ok(())
 }
 
 #[test]
 fn instruction_forms_are_general_not_fixture_recognition() -> Result<(), ParseError> {
-    for colour in ["0", "12", "9999999999999999999999999999999999"] {
+    for colour in ["0", "12", "2147483647"] {
         for text in ["", "different words", "a: Rem ' \\", "café"] {
             let source = format!("cLs {colour}:pRiNt\"{text}\":wAiT\tKeY:eNd\n");
             let checked = check(&source, &PROFILE)?;
@@ -44,19 +45,19 @@ fn instruction_forms_are_general_not_fixture_recognition() -> Result<(), ParseEr
             assert_eq!(statements(&checked.parse).len(), 4);
         }
     }
-    assert!(parse("Cls")?.diagnostics().is_empty());
+    assert!(parse("Cls", Edition::AmosPro)?.diagnostics().is_empty());
     Ok(())
 }
 
 #[test]
 fn recovery_keeps_unsupported_and_later_supported_nodes() -> Result<(), ParseError> {
-    let parsed = parse("Do\nPrint 2\nPrit \"title\"\nEnd\n")?;
-    assert_eq!(parsed.diagnostics().len(), 3);
+    let parsed = parse("Do\nPrint 2\nPrit \"title\"\nEnd\n", Edition::AmosPro)?;
+    assert_eq!(parsed.diagnostics().len(), 2);
     assert!(matches!(
         &statements(&parsed)[..],
         [
             Statement::Unsupported(_),
-            Statement::Unsupported(_),
+            Statement::Print(_),
             Statement::Call(_),
             Statement::End(_)
         ]
@@ -65,19 +66,41 @@ fn recovery_keeps_unsupported_and_later_supported_nodes() -> Result<(), ParseErr
 }
 
 #[test]
-fn larger_valid_forms_do_not_pass_the_bounded_checker() -> Result<(), ParseError> {
+fn a_form_outside_the_parser_does_not_pass() -> Result<(), ParseError> {
+    for source in ["Cls 0,1,2 To 3,4", "Wait 1", "Goto 10", "10 End", "A[1]"] {
+        let checked = check(source, &PROFILE)?;
+        assert_eq!(checked.status, CheckStatus::Unsupported, "{source}");
+    }
     for source in [
-        "Print",
-        "Print 2",
-        "Print \"a\";",
-        "Cls 0,1,2 To 3,4",
-        "Wait 1",
         "End If",
         "End 1",
         "Wait Key 1",
+        "Print 1 A",
+        "Print Using \"#\"",
     ] {
         let checked = check(source, &PROFILE)?;
-        assert_eq!(checked.status, CheckStatus::Unsupported, "{source}");
+        assert_eq!(checked.status, CheckStatus::Invalid, "{source}");
+    }
+    Ok(())
+}
+
+#[test]
+fn print_takes_a_list_a_format_or_a_file() -> Result<(), ParseError> {
+    for (source, count) in [
+        ("Print", 0),
+        ("Print 2", 1),
+        ("Print \"a\";", 1),
+        ("? 1,2;A$", 3),
+        ("Print Using \"##\";5;", 2),
+        ("Print #1,A;B", 3),
+        ("? # 1", 1),
+    ] {
+        let checked = check(source, &PROFILE)?;
+        assert_eq!(checked.status, CheckStatus::SupportedStructure, "{source}");
+        let [Statement::Print(print)] = &statements(&checked.parse)[..] else {
+            panic!("{source} is one Print")
+        };
+        assert_eq!(print.values().count(), count, "{source}");
     }
     Ok(())
 }

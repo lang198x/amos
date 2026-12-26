@@ -3,7 +3,7 @@ mod invariants;
 
 use invariants::{statements, text};
 use lang198x_amos::ast::{Expression, Statement};
-use lang198x_amos::{CheckStatus, DiagnosticKind, ParseError, Profile, check, parse};
+use lang198x_amos::{CheckStatus, DiagnosticKind, ParseError, Profile, check};
 
 const PROFILE: Profile<'_> = Profile {
     id: "amos-pro-2.00-observed",
@@ -26,7 +26,7 @@ fn maintained_perfect_ten_block_is_supported_and_typed() -> Result<(), ParseErro
     let result = check(&source, &PROFILE)?;
     assert_eq!(result.status, CheckStatus::SupportedStructure);
     let nodes = statements(&result.parse);
-    let [Statement::If(block)] = &nodes[..] else {
+    let [Statement::IfBlock(block)] = &nodes[..] else {
         panic!("one If")
     };
     let Some(Expression::Binary(condition)) = block.condition() else {
@@ -76,36 +76,13 @@ fn maintained_perfect_ten_block_is_supported_and_typed() -> Result<(), ParseErro
 }
 
 #[test]
-fn unsupported_neighbours_do_not_pass_or_hide_later_end() -> Result<(), ParseError> {
-    for source in [
-        "A=1+2\nEnd",
-        "A(1)=2\nEnd",
-        "If A=B Then A=1\nEnd",
-        "If A=B\nA=1\nElse\nA=2\nEnd If\nEnd",
-        "If A=B\nIf B=C\nA=1\nEnd If\nEnd If\nEnd",
-        "If A>B\nA=1\nEnd If\nEnd",
-        "If A=B\nIf C=D Then A=1\nEnd If\nEnd",
-        "If A=B=C\nEnd If\nEnd",
-    ] {
-        let result = check(source, &PROFILE)?;
-        assert_eq!(result.status, CheckStatus::Unsupported, "{source}");
-        assert!(matches!(
-            statements(&result.parse).last(),
-            Some(Statement::End(_))
-        ));
-        invariants::source_contract(source);
-    }
-    Ok(())
-}
-
-#[test]
 fn missing_values_and_terminators_are_located_and_recover() -> Result<(), ParseError> {
     for (source, offset) in [
         ("A=\nEnd", 2),
         ("A=-\nEnd", 3),
         ("If A=\nEnd If\nEnd", 5),
         ("If =B\nEnd If\nEnd", 3),
-        ("If A=B\nA=1\nEnd", 0),
+        ("If A=B\nA=1", 0),
     ] {
         let result = check(source, &PROFILE)?;
         assert_eq!(result.status, CheckStatus::Invalid, "{source}");
@@ -118,22 +95,13 @@ fn missing_values_and_terminators_are_located_and_recover() -> Result<(), ParseE
                     && d.range().start().to_usize() == offset),
             "{source}"
         );
-        assert!(matches!(
-            statements(&result.parse).last(),
-            Some(Statement::End(_))
-        ));
+        if source.ends_with("End") {
+            assert!(matches!(
+                statements(&result.parse).last(),
+                Some(Statement::End(_))
+            ));
+        }
         invariants::source_contract(source);
     }
-    Ok(())
-}
-
-#[test]
-fn unsupported_block_retains_the_whole_source_range() -> Result<(), Box<dyn std::error::Error>> {
-    let source = "If A=B\nIf B=C\nA=1\nEnd If\nEnd If\nEnd";
-    let nodes = statements(&parse(source)?);
-    assert_eq!(nodes.len(), 2);
-    let block = source.strip_suffix("\nEnd").ok_or("test suffix")?;
-    assert_eq!(text(&nodes[0]), block);
-    assert!(matches!(nodes[0], Statement::Unsupported(_)));
     Ok(())
 }

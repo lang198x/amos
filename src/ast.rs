@@ -5,9 +5,10 @@
 //! its own. Every part is optional, because a broken program may lack it.
 //!
 //! ```
+//! use lang198x_amos::Edition;
 //! use lang198x_amos::ast::{SourceFile, Statement, View};
 //!
-//! let parse = lang198x_amos::parse("SCORE=10\n")?;
+//! let parse = lang198x_amos::parse("SCORE=10\n", Edition::AmosPro)?;
 //! let file = SourceFile::cast(parse.tree().root()).expect("the root is a source file");
 //! let Some(Statement::Assignment(assignment)) = file.statements().next() else { panic!() };
 //! assert_eq!(assignment.target().map(|name| name.syntax().text().to_owned()), Some("SCORE".to_owned()));
@@ -22,9 +23,13 @@ use crate::kinds;
 mod expression;
 mod statement;
 
-pub use expression::{BinaryExpr, Expression, Literal, Name, UnaryExpr};
+pub use expression::{
+    Arguments, ArrayItem, BinaryExpr, Expression, FnCall, Function, Literal, Name, ParenExpr,
+    UnaryExpr,
+};
 pub use statement::{
-    Assignment, Call, Cls, End, IfBlock, Print, SourceFile, Statement, Unsupported, WaitKey,
+    Assignment, Call, Cls, Else, ElseIf, End, IfBlock, IfLine, MenuText, Print, SourceFile,
+    Statement, Unsupported, WaitKey,
 };
 
 /// A typed view of a node.
@@ -86,6 +91,28 @@ fn children<T: View>(node: &SyntaxNode) -> impl Iterator<Item = T> + use<T> {
     node.children()
         .filter_map(|child| child.into_node())
         .filter_map(T::cast)
+}
+
+/// The expressions between the node's own commas, or `None` for one that is
+/// left out. `To` also comes between arguments.
+fn listed(node: &SyntaxNode) -> Vec<Option<Expression>> {
+    let mut values = Vec::new();
+    let mut value = None;
+    let mut separated = false;
+    for element in node.children() {
+        if let Some(token) = element.clone().into_token() {
+            if matches!(token.kind(), kinds::COMMA | kinds::COMMAND) {
+                values.push(value.take());
+                separated = true;
+            }
+        } else if let Some(found) = element.into_node().and_then(Expression::cast) {
+            value = Some(found);
+        }
+    }
+    if separated || value.is_some() {
+        values.push(value);
+    }
+    values
 }
 
 /// The node's own tokens, in order, without whitespace.

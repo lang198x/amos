@@ -36,7 +36,7 @@
       "native_action": "F2 Test after typed entry from blank editor snapshot",
       "capture": "captures/end-argument.png",
       "capture_sha256": "4b9c249ca05d5fa4224d14ee3adf6e56928e3b9eba6fb86a38e145478e6e898b",
-      "host_expectation": "unsupported"
+      "host_expectation": "invalid"
     },
     {
       "id": "unsupported-print",
@@ -47,7 +47,7 @@
       "native_action": "F2 Test after typed entry from blank editor snapshot",
       "capture": "captures/unsupported-print.png",
       "capture_sha256": "a70950403402308445fa9e1e58323c8ec57a8d40f1fefbf502947d70fe80b9f8",
-      "host_expectation": "unsupported"
+      "host_expectation": "supported_structure"
     },
     {
       "id": "wait-argument",
@@ -58,7 +58,7 @@
       "native_action": "F2 Test after typed entry from blank editor snapshot",
       "capture": "captures/wait-argument.png",
       "capture_sha256": "8c4546fde0d3e5408ccf9fb47e4b22c27c7c241e95d9b297c37cfe79b4b1a799",
-      "host_expectation": "unsupported"
+      "host_expectation": "invalid"
     }
   ]
 }

@@ -1,27 +1,37 @@
-use crate::diagnostic::Diagnostic;
-use crate::draft::StatementKind;
-use crate::token::Token;
-use crate::{DiagnosticKind, expression};
+//! `A=1`, `A(1)=2` and `X Mouse=3`. A name with neither a bracket nor an equals
+//! sign after it calls a procedure.
 
-pub(super) fn parse(
-    source: &str,
-    head: &Token,
-    args: &[&Token],
-    diagnostics: &mut Vec<Diagnostic>,
-) -> StatementKind {
-    match expression::atom(source, &args[1..], args[0].span.end) {
-        Ok(value) => StatementKind::Assignment {
-            target: head.span.clone(),
-            value,
-        },
-        Err(expression::Failure::Missing(span)) => {
-            diagnostics.push(Diagnostic {
-                kind: DiagnosticKind::Invalid,
-                span,
-                message: "missing assignment value",
-            });
-            StatementKind::Unsupported
-        }
-        Err(expression::Failure::Unsupported) => StatementKind::Unsupported,
+use crate::commands::Command;
+use crate::kinds;
+use crate::parser::{Parser, Skip};
+
+pub(crate) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    if !parser.follows(Command::EQUALS) && !parser.follows(Command::LEFT_BRACKET) {
+        parser.unsupported("procedure calls are not supported yet");
+        parser.start(kinds::CALL);
+        parser.bump();
+        parser.rest();
+        parser.finish();
+        return Ok(());
     }
+    parser.start(kinds::ASSIGNMENT);
+    let result = parser
+        .named(kinds::NAME, kinds::ARRAY_ITEM)
+        .and_then(|()| value(parser));
+    parser.finish();
+    result
+}
+
+pub(super) fn parse_reserved(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    parser.start(kinds::ASSIGNMENT);
+    let result = parser.function().and_then(|()| value(parser));
+    parser.finish();
+    result
+}
+
+fn value(parser: &mut Parser<'_>) -> Result<(), Skip> {
+    if !parser.eat(Command::EQUALS) {
+        return Err(parser.unexpected("an equals sign is missing"));
+    }
+    parser.expression()
 }

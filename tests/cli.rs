@@ -160,7 +160,7 @@ fn list_gives_text_that_check_can_read() -> Result<(), Box<dyn std::error::Error
     assert!(listed.stderr.is_empty());
     let text = String::from_utf8(listed.stdout)?;
     assert_eq!(text, "Print \"Hi\"\nPrint \"Hi\"\n");
-    let program = lang198x_amos::parse(&text)?;
+    let program = lang198x_amos::parse(&text, lang198x_amos::Edition::AmosPro)?;
     assert!(program.diagnostics().is_empty());
     let file = SourceFile::cast(program.tree().root()).ok_or("a source file")?;
     assert_eq!(file.statements().count(), 2);
@@ -274,7 +274,7 @@ fn check_says_where_in_the_listing_and_the_file() -> Result<(), Box<dyn std::err
     // is then two bytes into a line of six.
     let program = saved(&[PRINT_HI, MULTI_WAIT, MULTI_WAIT])?;
     let unsupported = "line 2, column 1 (byte 34): unsupported: \
-        unresolved statement; may require procedure or extension analysis (and 1 more)\n";
+        Multi Wait is not supported yet (and 1 more)\n";
     let (code, _, errors) = check_saved("pro", "place", &program)?;
     assert_eq!((code, errors.as_str()), (Some(2), unsupported));
 

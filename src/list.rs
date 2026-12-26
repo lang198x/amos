@@ -1,8 +1,10 @@
 //! `list`: show a saved AMOS program as text.
 
 use format198x_commodore_amiga_amos::{
-    AmosFile, BodyError, Edition, HiddenKind, Line, Lister, ParseError, Piece, Record, TokenKind,
+    AmosFile, BodyError, Edition, HiddenKind, Line, Lister, NameKind, ParseError, Piece, Record,
+    TokenKind,
 };
+use lang198x_amos::{Word, WordKind};
 use std::{collections::BTreeMap, fmt::Write as _};
 
 /// The token that carries a command from an extension.
@@ -17,6 +19,8 @@ pub struct Listing {
     pub text: String,
     /// What is missing, by name. If empty, the text is complete.
     pub missing: BTreeMap<String, Missing>,
+    /// What each word of the text was saved as.
+    pub words: Vec<Word>,
     /// Commands that the edition does not have, and where their text starts.
     pub absent: Vec<(String, usize)>,
     /// Damage that stopped the listing early.
@@ -74,6 +78,7 @@ impl Listing {
             _ => None,
         });
         let mut next_absent = absent.next();
+        let mut tokens = line.tokens();
         for piece in lister.list(line).pieces() {
             let start = self.text.len();
             let source = piece.source().map(|range| range.start);
@@ -81,6 +86,10 @@ impl Listing {
                 self.origins.push((start, byte));
             }
             self.piece(piece, file);
+            if source.is_some() && piece.text().is_some() {
+                let token = tokens.find(|token| Some(token.offset()) == source);
+                self.word(start, token.map(|token| token.kind()));
+            }
             if source.is_some() && source == next_absent {
                 next_absent = absent.next();
                 if piece.text().is_some() {
@@ -90,6 +99,27 @@ impl Listing {
             }
         }
         self.text.push('\n');
+    }
+
+    /// Records what the text from `start` was saved as.
+    fn word(&mut self, start: usize, token: Option<TokenKind<'_>>) {
+        let text = &self.text[start..];
+        let start = start + text.len() - text.trim_start_matches(' ').len();
+        let word = text.trim_matches(' ');
+        let kind = match token {
+            Some(TokenKind::Name {
+                kind: NameKind::Label,
+                ..
+            }) => WordKind::Label,
+            // `Goto 100` refers to a line number, which is read as a number.
+            Some(TokenKind::Name { .. }) if !starts_with_digit(word) => WordKind::Name,
+            Some(TokenKind::Float(_) | TokenKind::Double(_)) => WordKind::Decimal,
+            _ => WordKind::Other,
+        };
+        self.words.push(Word {
+            span: start..start + word.len(),
+            kind,
+        });
     }
 
     /// The byte of the file that the text at `at` comes from. For a space that
@@ -153,6 +183,10 @@ impl Listing {
         }
         notes
     }
+}
+
+fn starts_with_digit(word: &str) -> bool {
+    word.starts_with(|first: char| first.is_ascii_digit())
 }
 
 /// What a token without a text is.
