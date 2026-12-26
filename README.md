@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.6.0**, separate from the highlighting
+The Rust parser preview is version **0.7.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.6.0 --locked`, or add
-`lang198x-amos = "0.6.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.6.0.md)
+`cargo install lang198x-amos --version 0.7.0 --locked`, or add
+`lang198x-amos = "0.7.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.7.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -69,8 +69,9 @@ error says what is missing, and the command exits with 2. That happens with:
 - commands from extensions other than Music, Compact, Request, Compiler and
   IOPorts;
 - procedures that are machine code, or that their author locked;
-- text outside plain ASCII, shown as `\xNN`. AMOS programs often use codes from
-  AMOS's own fonts, so no standard encoding is right.
+- characters shown as `\xNN`, such as AMOS's own drawing characters. Accented
+  letters are shown as they are, because all three editions
+  [use Latin-1](corpus/editions/text/README.md).
 
 To check a saved program, say which edition it is for. The file does not say:
 
@@ -84,8 +85,8 @@ Example.AMOS: line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wai
 
 The line and column are in the listing, and the byte is in the saved file. Each
 kind of report appears once, where it first happens. The parser reads
-[expressions, assignments, `Print` and `If`](docs/coverage.md), but few other
-commands, so expect `unsupported` reports for most real programs.
+[almost every AMOS command](docs/coverage.md), and fully supports 565 of the 620
+private AMOS files that we tried. Any character can be in a string or a comment.
 
 To see the parts:
 

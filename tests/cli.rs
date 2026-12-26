@@ -170,8 +170,8 @@ fn list_gives_text_that_check_can_read() -> Result<(), Box<dyn std::error::Error
 #[test]
 fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
     let extension = b"\0\x4E\x04\0\0\x06";
-    let accent = b"\x04\x76\0\x26\0\x02\xE9!";
-    let listed = run("list", "gaps", &saved(&[extension, extension, accent])?)?;
+    let codes = b"\x04\x76\0\x26\0\x04\xE9\x80\xAD!";
+    let listed = run("list", "gaps", &saved(&[extension, extension, codes])?)?;
     assert_eq!(listed.status.code(), Some(2));
     assert_eq!(
         String::from_utf8(listed.stdout)?
@@ -180,7 +180,7 @@ fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
         [
             "[command $0006 of extension 4]",
             "[command $0006 of extension 4]",
-            "Print \"\\xE9!\"",
+            "Print \"é\\x80\\xAD!\"",
         ]
     );
     let notes = String::from_utf8(listed.stderr)?;
@@ -189,7 +189,29 @@ fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
         notes.contains("command $0006 of extension 4, 2 times"),
         "{notes}"
     );
-    assert!(notes.contains("text outside ASCII, once"), "{notes}");
+    assert!(
+        notes.contains(r"characters shown as \xNN, 2 times"),
+        "{notes}"
+    );
+    Ok(())
+}
+
+#[test]
+fn accents_in_strings_and_comments_are_text() -> Result<(), Box<dyn std::error::Error>> {
+    let string = b"\x04\x76\0\x26\0\x02\xE9!";
+    let comment = b"\x06\x4A\0\x0A Fran\xE7ois\0";
+    let program = saved(&[string, comment, b"\x06\x52\0\x02 \xA9"])?;
+    let listed = run("list", "accents", &program)?;
+    assert_eq!(listed.status.code(), Some(0));
+    assert!(listed.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(listed.stdout)?,
+        "Print \"é!\"\nRem François\n' ©\n"
+    );
+    // `check` accepts any character there, even one that `list` cannot show.
+    let program = saved(&[string, comment, b"\x04\x76\0\x26\0\x02\x80\0"])?;
+    let (code, _, errors) = check_saved("pro", "accents", &program)?;
+    assert_eq!((code, errors.as_str()), (Some(0), ""));
     Ok(())
 }
 
@@ -287,15 +309,16 @@ fn check_says_where_in_the_listing_and_the_file() -> Result<(), Box<dyn std::err
 #[test]
 fn check_never_passes_what_it_cannot_read() -> Result<(), Box<dyn std::error::Error>> {
     let extension = b"\0\x4E\x04\0\0\x06";
-    let accent = b"\x04\x76\0\x26\0\x02\xE9!";
-    let gaps = saved(&[PRINT_HI, extension, accent])?;
+    // A name cannot hold an accent.
+    let name = b"\x04\x76\0\x06\0\0\x02\0\xE9\0";
+    let gaps = saved(&[PRINT_HI, extension, name])?;
     let (code, text, errors) = check_saved("pro", "gaps", &gaps)?;
     assert_eq!((code, text.as_str()), (Some(2), ""));
     // The marker itself is not reported as something in the program.
     assert_eq!(
         errors,
         "line 2, column 1 (byte 34): unsupported: no text for command $0006 of extension 4\n\
-         line 3, column 8 (byte 46): unsupported: text outside ASCII\n"
+         line 3, column 7 (byte 46): unsupported: text outside ASCII\n"
     );
 
     let mut damaged = saved(&[PRINT_HI, PRINT_HI])?;

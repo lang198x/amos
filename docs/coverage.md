@@ -5,7 +5,7 @@ parser to inspect the forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.6.0; the table below describes current source,
+four grammars. Rust is 0.7.0; the table below describes current source,
 including [commands from AMOS's own table](../specifications/native-import/commands.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
@@ -116,8 +116,8 @@ node. This lets tools show source without silently dropping unknown code.
 
 LF, CRLF and CR end lines. Errors use one-based line and column numbers.
 Columns count Unicode scalar values, with each tab counting as one. These are
-not screen columns or LSP UTF-16 positions. Unicode text is kept as supplied;
-conversion from Amiga text encodings is future codec work. Control characters
+not screen columns or LSP UTF-16 positions. Unicode text is kept as supplied.
+For a saved program, `list` turns the Amiga's Latin-1 into UTF-8. Control characters
 other than tab and line endings are rejected, even in strings and comments.
 
 ## Four highlighting modes
