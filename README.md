@@ -10,20 +10,19 @@ states the tested scope and remaining limits.
 
 This is a bounded implementation. It builds an abstract syntax tree (AST),
 which groups source into parts such as assignments and conditions. It keeps
-every source token and its byte range. It can show the parts of a native `.AMOS`
-file, but does not yet read the program inside one. It does not write native files,
-compile programs or provide an LSP server. [Coverage](docs/coverage.md) names the
+every source token and its byte range. It can list the program in a native
+`.AMOS` file as text. It does not write native files, compile programs or provide an LSP server. [Coverage](docs/coverage.md) names the
 supported forms and result meanings; [provenance](docs/provenance.md) records
 manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.1.0**, separate from the highlighting
+The Rust parser preview is version **0.2.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.1.0 --locked`, or add
-`lang198x-amos = "0.1.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.1.0.md)
-for the supported syntax and limits.
+`cargo install lang198x-amos --version 0.2.0 --locked`, or add
+`lang198x-amos = "0.2.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.2.0.md)
+for what is new, the supported syntax and the limits.
 
 From a source checkout:
 
@@ -43,11 +42,10 @@ in its own small Rust module under `src/instructions/`.
 ## Look inside a saved program
 
 AMOS saves programs as tokens, not text. `list` shows one as text, and `inspect`
-shows the parts of the file. Both are newer than the 0.1.0 release, so run them
-from a source checkout:
+shows the parts of the file:
 
 ```sh
-cargo run -- list Example.AMOS
+lang198x-amos list Example.AMOS
 ```
 
 ```text
@@ -72,7 +70,7 @@ file and use `check`.
 To see the parts:
 
 ```sh
-cargo run -- inspect Example.AMOS
+lang198x-amos inspect Example.AMOS
 ```
 
 ```text
@@ -160,8 +158,8 @@ The 0.2.0 highlighting preview includes the
 [full-game highlighting milestone](docs/coverage.md#full-game-highlighting-milestone).
 Its pinned source and independently reviewed scope inventory check all 398
 builtin/control-word and label occurrences in Bank or Risk in two themes.
-Earlier preview assets retain their original grammar. The Rust parser remains
-at version 0.1.0; current source adds the approved Perfect 10 block. See the
+Earlier preview assets retain their original grammar. The Rust parser has
+its own releases, and includes the Perfect 10 block. See the
 [0.2.0 release notes](https://github.com/lang198x/amos/blob/main/docs/releases/0.2.0.md) for that earlier milestone.
 
 Preview 0.3.0 highlights 728 BASIC entries from the Professional manual.
