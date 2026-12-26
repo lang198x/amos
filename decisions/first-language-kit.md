@@ -48,3 +48,10 @@ analysis. AMOS moves onto the shared tree when it builds its formatter, and its
 existing source-contract checks are the gate. Until then the current lexer and
 parser stand unchanged. Its one-instruction-per-module convention carries over,
 with each instruction module driving the shared tree builder.
+
+## Amendment, 26 December 2026
+
+AMOS moves onto `lang198x-syntax` now, before its formatter. The next steps write
+most of the parser, and this avoids writing it twice. The dependency is approved.
+The move itself must not change any result. The
+[design](../specifications/native-import/expressions.md) gives the order of work.
