@@ -87,10 +87,8 @@ kinds! {
     PRINT,
     /// `Menu$` and the strings it takes.
     MENU_TEXT,
-    /// `Cls`, with or without a colour.
-    CLS,
-    /// `Wait Key`.
-    WAIT_KEY,
+    /// An ordinary command and its values, such as `Ink 1,2`.
+    COMMAND_STATEMENT,
     /// `End`.
     END,
     /// A call to a procedure, with or without `Proc`.

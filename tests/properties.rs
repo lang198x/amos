@@ -33,9 +33,9 @@ proptest! {
         let found = statements(&parsed);
         prop_assert!(parsed.diagnostics().is_empty());
         prop_assert_eq!(found.len(), 4);
-        prop_assert!(matches!(found[0], Statement::Cls(_)), "expected Cls");
+        prop_assert!(matches!(found[0], Statement::Command(_)), "expected Cls");
         prop_assert!(matches!(found[1], Statement::Print(_)), "expected Print");
-        prop_assert!(matches!(found[2], Statement::WaitKey(_)));
+        prop_assert!(matches!(found[2], Statement::Command(_)));
         prop_assert!(matches!(found[3], Statement::End(_)));
         invariants::source_contract(&source);
     }

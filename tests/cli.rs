@@ -273,16 +273,14 @@ fn check_says_where_in_the_listing_and_the_file() -> Result<(), Box<dyn std::err
     // The first line takes 12 bytes after the 20 of the header. `Multi Wait`
     // is then two bytes into a line of six.
     let program = saved(&[PRINT_HI, MULTI_WAIT, MULTI_WAIT])?;
-    let unsupported = "line 2, column 1 (byte 34): unsupported: \
-        Multi Wait is not supported yet (and 1 more)\n";
     let (code, _, errors) = check_saved("pro", "place", &program)?;
-    assert_eq!((code, errors.as_str()), (Some(2), unsupported));
+    assert_eq!((code, errors.as_str()), (Some(0), ""));
 
     let (code, _, errors) = check_saved("amos", "place", &program)?;
     assert_eq!(code, Some(1));
     let absent =
         "line 2, column 1 (byte 34): not in AMOS The Creator 1.1: Multi Wait (and 1 more)\n";
-    assert_eq!(errors, format!("{absent}{unsupported}"));
+    assert_eq!(errors, absent);
     Ok(())
 }
 

@@ -1,0 +1,1211 @@
+{
+ "date": "2026-12-26",
+ "scope": "Short authored programs, typed into a blank editor and tested with F2, not run. Each result is the first message that the editor showed, without its closing full stop or exclamation mark. No claim about other revisions or extensions. Strings were typed with single quotes in AMOS Professional, and are shown here with double ones.",
+ "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+ "cases": [
+  {
+   "program": [
+    "Ink 1",
+    "Ink 1,2",
+    "Ink 1,2,3",
+    "Cls",
+    "Cls 1",
+    "Cls 1,2,3 To 4,5",
+    "Wait Key",
+    "Dir",
+    "Dir \"a\"",
+    "Load \"a\"",
+    "Load \"a\",5",
+    "Plot 1,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Screen Display 1,,40,,",
+    "Ink ,2",
+    "Print At(,5)",
+    "Print 1,,2",
+    "Print ,1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Inc A",
+    "Dec A",
+    "Add A,1",
+    "Add A,1,2 To 5",
+    "Swap A,B",
+    "Swap A$,B$"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Dim A(3),B$(3)",
+    "Inc A(1)",
+    "Add A(1),2",
+    "Sort A(0)",
+    "Sort B$(0)"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Mid$(A$,1,2)=\"x\"",
+    "Left$(A$,2)=\"y\"",
+    "Right$(A$,1)=\"z\"",
+    "Mid$(A$,1)=\"x\""
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Input A",
+    "Input \"n\";A,B$",
+    "Line Input A$",
+    "Input \"n\";A;"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Polyline 1,2 To 3,4 To 5,6",
+    "Polygon To 3,4",
+    "Palette 1,,3",
+    "Default Palette 1,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Fade 1",
+    "Fade 1,2,,3",
+    "Fade 1 To 2",
+    "Fade 1 To 2,3"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Field 1,10 As A$,5 As B$",
+    "Call 1",
+    "Call 1,\"a\",A",
+    "Follow",
+    "Follow A,B$"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Menu Del(1)",
+    "Menu Del",
+    "Set Menu(1,2) To 3,4",
+    "Menu Key(1,1) To \"a\"",
+    "Menu Key(1,1) To 3,4",
+    "Menu Key(1)",
+    "Menu Line 1",
+    "Menu Active(1,2)",
+    "Menu Calc"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Channel 1 To Sprite 2",
+    "Channel 1 To 5",
+    "Channel 1 To Screen Display 2",
+    "Channel 1 To Screen Offset 2",
+    "Channel 1 To Rainbow 1",
+    "Channel 1 To Bob 1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A$=B$-C$",
+    "A=B$=C$",
+    "Colour 1,2",
+    "A=Colour(1)",
+    "Print Param$",
+    "A$=Left$(B$,2)"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Ink"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Ink 1,2,3,4"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Ink \"a\""
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Load 5"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Plot 1 To 2"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Ink 1,"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Screen"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Colour 1"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Rnd(5)"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Wait Key 1"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=Rnd(1,2)"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=Len(5)"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A$=Chr$(\"a\")"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A=Rnd"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=\"x\""
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A$=5"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "If A$=5 Then End"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A$=B$*C$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "If A$ Then End"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A=Not B$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A$=-B$"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "While A$",
+    "Wend"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "For A$=1 To 2",
+    "Next"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "For A=1 To \"x\"",
+    "Next"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "On A$ Goto L1",
+    "L1:"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Do",
+    "Exit If A$",
+    "Loop"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Inc A$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Inc 5"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Add A,1,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "The editor stops with a software failure"
+   }
+  },
+  {
+   "program": [
+    "Swap A,A$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Sort A"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Mid$(\"a\",1)=\"b\""
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Mid$(A$,1)=5"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Input \"n\",A"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Input 5;A"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Polyline 1 To 2"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Field 1"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Field 1,10 As A"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Channel 1"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Channel 1 To Plot 2"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Set Buffer A"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "X Mouse=\"a\""
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A=Max(1,\"a\")"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Dim A(3)",
+    "A(\"x\")=1"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Dim A(\"x\")"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Print Using 5;6"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Menu Del 5"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Set Menu(1) To 3"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Print A+,1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Def Fn X(A)=A",
+    "Print Fn X(\"a\")"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Def Fn X(A)=\"a\""
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Load ,5"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Error \"a\""
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Lprint 1;2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=-B$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A=1+"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=Rnd()"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "If Then End"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=1",
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "Variable buffer can't be changed in the middle of a program",
+    "creator": "Variable buffer can't be changed in the middle of a program",
+    "pro": "Variable buffer can't be changed in the middle of a program"
+   }
+  },
+  {
+   "program": [
+    "Call 1,,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=(1+)"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Dim A(3,3)",
+    "A(,1)=2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Palette ,1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Ink ,"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Repeat",
+    "Until A$"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Goto A$"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Every A$ Gosub L1",
+    "L1:"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "A$=Max(\"a\",\"b\")"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "Type mismatch",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A$=Max(B$,C$)"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "Type mismatch",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Menu Line A$"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Swap A,B(1)"
+   ],
+   "result": {
+    "easy": "Array not dimensioned",
+    "creator": "Array not dimensioned",
+    "pro": "Array not dimensioned"
+   }
+  },
+  {
+   "program": [
+    "Input A,"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Print 1,"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Dim K$(3)",
+    "Vdialog$(1,0)=Array(K$(0))"
+   ],
+   "result": {
+    "easy": "Array not dimensioned",
+    "creator": "Array not dimensioned",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Dim K$(3)",
+    "Vdialog(1,0)=Array(K$(0))"
+   ],
+   "result": {
+    "easy": "Array not dimensioned",
+    "creator": "Array not dimensioned",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=Array(K)"
+   ],
+   "result": {
+    "easy": "Array not dimensioned",
+    "creator": "Array not dimensioned",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Dim K$(3)",
+    "A=Match(K$(0),\"x\")"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=Match(K,1)"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "A=Varptr(5)"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Dim K$(3)",
+    "A=Match(K$(0),1)"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Palette 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Polyline 1,2,3"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Data 1,,2"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Fade 1 To 2,3,4"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "Syntax error"
+   }
+  },
+  {
+   "program": [
+    "Follow A,,B"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=Max(B$,C$)"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "If A=1",
+    "Else If A$",
+    "End If"
+   ],
+   "result": {
+    "easy": "ELSE without ENDIF",
+    "creator": "ELSE without ENDIF",
+    "pro": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "Input #1,A,B$",
+    "Line Input #1,A$",
+    "Print #1,5",
+    "A#=1"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Print #\"a\",5"
+   ],
+   "result": {
+    "easy": "Type mismatch",
+    "creator": "Type mismatch"
+   }
+  },
+  {
+   "program": [
+    "If A$=\"x\" Then End"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Add A,1,2 To 5"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "A=1",
+    "Set Stack 20"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "This command must begin your program (but AFTER 'Set Buffer')"
+   }
+  },
+  {
+   "program": [
+    "Rem x",
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "No errors",
+    "creator": "No errors",
+    "pro": "No errors"
+   }
+  },
+  {
+   "program": [
+    "Set Stack 20",
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "Syntax error",
+    "creator": "Syntax error",
+    "pro": "This command must begin your program (but AFTER 'Set Buffer')"
+   }
+  },
+  {
+   "program": [
+    "Dim A(3)",
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "Variable buffer can't be changed in the middle of a program",
+    "creator": "Variable buffer can't be changed in the middle of a program",
+    "pro": "Variable buffer can't be changed in the middle of a program"
+   }
+  },
+  {
+   "program": [
+    "Data 1",
+    "Set Buffer 20"
+   ],
+   "result": {
+    "easy": "Variable buffer can't be changed in the middle of a program",
+    "creator": "Variable buffer can't be changed in the middle of a program",
+    "pro": "Variable buffer can't be changed in the middle of a program"
+   }
+  }
+ ],
+ "editions": {
+  "easy": {
+   "identity_record": "corpus/opening/profiles/easy-1.01.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "108c1bd8452bf1c910f2cbc17a4f7488d96696760d7faeaab7b7b42dd74a18e7",
+   "captures": {
+    "string-condition.png": "51721a7a955573e670625da691631dc53d964bc9bd651f1635d71b0dfae1c730",
+    "max-of-strings.png": "00976a11590c68c9e998faa3094aed607ff0187393cc60e776d70363425b901e"
+   }
+  },
+  "creator": {
+   "identity_record": "corpus/opening/profiles/creator-1.1.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "c9045afa08d662c9a2aebd648f613658d55572ced761af1a08b0fc7c8bff2247",
+   "captures": {
+    "string-condition.png": "8ad340e1a52e177e7ee0d5a218697ceed007a7b9a8a5056474e73f71009ed4a0",
+    "max-of-strings.png": "7945bb41625170aec203eec317f3a4df09f26ffe329c5a8a2d8de221e6ea9da4"
+   }
+  },
+  "pro": {
+   "identity_record": "corpus/opening/profiles/pro-2.00.json",
+   "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+   "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+   "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+   "captures": {
+    "string-condition.png": "8421665f94ed8d85567ae6e10ff4f5ce4b0c27e60b46f0cf6112fe3b83f3feff",
+    "max-of-strings.png": "50b8daf791d717bddcefbd70eb60630e88200f426db06ce4bfed87005e81424e"
+   }
+  }
+ }
+}

@@ -21,16 +21,19 @@ fn definition(parser: &mut Parser<'_>) -> Result<(), Skip> {
     if parser.peek() != Some(Kind::Name) {
         return Err(parser.unexpected("the name of the function is missing"));
     }
+    let wanted = parser.type_of_name();
     parser.bump();
     if parser.at(Command::LEFT_BRACKET) {
         parser.start(kinds::PARAMETERS);
         parser.bump();
-        let result = parser.list(Parser::parameter).and_then(|()| parser.close());
+        let result = parser
+            .list(|parser| parser.parameter().map(|_| ()))
+            .and_then(|()| parser.close());
         parser.finish();
         result?;
     }
     if !parser.eat(Command::EQUALS) {
         return Err(parser.unexpected("an equals sign is missing"));
     }
-    parser.expression()
+    parser.of_type(wanted)
 }

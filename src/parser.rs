@@ -21,10 +21,12 @@ use crate::{ParseError, Span, instructions, kinds};
 mod expression;
 mod names;
 mod structure;
+mod values;
 
 use names::{Labels, Procedures};
 pub(crate) use structure::Block;
 use structure::Open;
+pub(crate) use values::Type;
 
 /// How deeply expressions and `If` blocks can nest. The limit keeps the parser
 /// well inside a thread's stack.
@@ -36,7 +38,7 @@ pub(crate) struct Skip;
 
 pub(crate) struct Parser<'a> {
     source: &'a str,
-    commands: Commands,
+    pub(crate) commands: Commands,
     tokens: Vec<Token>,
     /// The next token to go into the tree.
     next: usize,
@@ -248,6 +250,20 @@ impl Parser<'_> {
         }
     }
 
+    /// The token after the one that [`Self::second`] gives.
+    pub(crate) fn third(&self) -> Option<Kind> {
+        let after = self.tokens[self.ahead()..].iter().skip(1);
+        let mut after = after.filter(|token| token.kind != Kind::Space).skip(1);
+        after.next().map(|token| token.kind)
+    }
+
+    /// The end of the last token that was read.
+    fn last_end(&self) -> usize {
+        self.next
+            .checked_sub(1)
+            .map_or(0, |last| self.tokens[last].span.end)
+    }
+
     /// Reports the next token as the start of something not supported yet.
     pub(crate) fn unsupported(&mut self, message: impl Into<String>) -> Skip {
         let span = self.here();
@@ -390,12 +406,22 @@ impl Parser<'_> {
     /// Reads a condition. What does not fit goes in an `ERROR` node, up to
     /// `Then` or the end of the statement.
     pub(crate) fn condition(&mut self) {
-        let mut read = self.expression();
+        let mut read = self.truth();
         if read.is_ok() && !self.at_statement_end() && !self.at(Command::THEN) {
             read = Err(self.unexpected("this is not part of the condition"));
         }
         if read.is_err() {
             self.skip(true);
+        }
+    }
+
+    /// Reads the value that decides an `If` or an `Exit If`. Only AMOS
+    /// Professional refuses a string.
+    pub(crate) fn truth(&mut self) -> Result<(), Skip> {
+        if self.commands.are_professional() {
+            self.number()
+        } else {
+            self.expression().map(|_| ())
         }
     }
 

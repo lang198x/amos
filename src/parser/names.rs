@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use super::{Parser, Skip};
+use super::{Parser, Skip, Type};
 use crate::Span;
 use crate::commands::Command;
 use crate::kinds;
@@ -18,10 +18,10 @@ pub(super) struct Labels {
 /// The procedures of a program, and the calls to them.
 #[derive(Debug, Default)]
 pub(super) struct Procedures {
-    /// How many parameters each has, or `None` if that could not be read.
-    defined: HashMap<String, Option<usize>>,
-    /// Each call, with how many arguments it has.
-    calls: Vec<(Span, usize)>,
+    /// The types of each one's parameters, or `None` if they could not be read.
+    defined: HashMap<String, Option<Vec<Type>>>,
+    /// Each call, with its arguments.
+    calls: Vec<(Span, Vec<(Type, Span)>)>,
 }
 
 impl Parser<'_> {
@@ -48,15 +48,21 @@ impl Parser<'_> {
         usize::from_str_radix(&digits, base).unwrap_or(usize::MAX)
     }
 
+    /// The type of the name that comes next.
+    pub(crate) fn type_of_name(&self) -> Type {
+        Type::of_name(&self.source[self.here()])
+    }
+
     /// Reads the name of a parameter.
-    pub(crate) fn parameter(&mut self) -> Result<(), Skip> {
+    pub(crate) fn parameter(&mut self) -> Result<Type, Skip> {
         if self.peek() != Some(Kind::Name) {
             return Err(self.unexpected("the name of a parameter is missing"));
         }
+        let found = self.type_of_name();
         self.start(kinds::NAME);
         self.bump();
         self.finish();
-        Ok(())
+        Ok(found)
     }
 
     /// Reads a label where it is defined.
@@ -109,7 +115,7 @@ impl Parser<'_> {
             self.label_use();
             return Ok(());
         }
-        self.expression()
+        self.expression().map(|_| ())
     }
 
     pub(crate) fn targets(&mut self) -> Result<(), Skip> {
@@ -144,20 +150,20 @@ impl Parser<'_> {
         }
         let name = self.here();
         self.bump();
-        let mut count = 0;
+        let mut given = Vec::new();
         if self.at(Command::LEFT_SQUARE) {
             self.start(kinds::ARGUMENTS);
             self.bump();
             let read = self
                 .list(|parser| {
-                    count += 1;
-                    parser.expression()
+                    given.push(parser.measured(Self::expression)?);
+                    Ok(())
                 })
                 .and_then(|()| self.close_square());
             self.finish();
             read?;
         }
-        self.procedures.calls.push((name, count));
+        self.procedures.calls.push((name, given));
         Ok(())
     }
 
@@ -169,8 +175,8 @@ impl Parser<'_> {
         }
     }
 
-    /// Records a procedure. `parameters` is how many it has, if that is known.
-    pub(crate) fn define_procedure(&mut self, name: &Span, parameters: Option<usize>) {
+    /// Records a procedure, and the types of its parameters if they are known.
+    pub(crate) fn define_procedure(&mut self, name: &Span, parameters: Option<Vec<Type>>) {
         let key = self.key(name);
         if self.procedures.defined.insert(key, parameters).is_some() {
             self.invalid(name, "this procedure is defined twice");
@@ -199,12 +205,21 @@ impl Parser<'_> {
 
     /// Reports each call that does not fit a procedure of the program.
     pub(super) fn find_procedures(&mut self) {
-        for (span, count) in std::mem::take(&mut self.procedures.calls) {
+        let defined = std::mem::take(&mut self.procedures.defined);
+        for (span, given) in std::mem::take(&mut self.procedures.calls) {
             let name = &self.source[span.clone()];
-            let message = match self.procedures.defined.get(&self.key(&span)) {
+            let message = match defined.get(&self.key(&span)) {
                 None if !self.includes => format!("there is no procedure called {name}"),
-                Some(Some(wanted)) if *wanted != count => {
-                    format!("{name} has {wanted} parameters, but this gives it {count}")
+                Some(Some(wanted)) if wanted.len() != given.len() => format!(
+                    "{name} has {} parameters, but this gives it {}",
+                    wanted.len(),
+                    given.len()
+                ),
+                Some(Some(wanted)) => {
+                    for ((found, value), wanted) in given.iter().zip(wanted) {
+                        self.demand(*found, *wanted, value);
+                    }
+                    continue;
                 }
                 _ => continue,
             };

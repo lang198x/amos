@@ -1,13 +1,13 @@
 //! Views of statements.
 
 use super::{
-    Expression, View, children, kinds, listed,
+    Arguments, Expression, View, children, kinds, listed,
     structure::{
         Call, Data, DefFn, Dim, DoLoop, Every, Exit, ForLoop, Global, Gosub, Goto, LabelDef, On,
         OnBreak, OnError, OnMenu, Pop, PopProc, Procedure, RaiseError, Read, RepeatLoop, Restore,
         Resume, Return, Shared, Trap, WhileLoop,
     },
-    view, view_enum,
+    tokens, view, view_enum,
 };
 
 view!(
@@ -32,14 +32,12 @@ view_enum! {
         IfBlock(IfBlock),
         /// An `If` with a `Then`.
         IfLine(IfLine),
-        /// `Cls`.
-        Cls(Cls),
+        /// An ordinary command, such as `Ink 1,2`.
+        Command(Command),
         /// `Menu$` and the strings it takes.
         MenuText(MenuText),
         /// `Print`.
         Print(Print),
-        /// `Wait Key`.
-        WaitKey(WaitKey),
         /// `End`.
         End(End),
         /// A call to a procedure.
@@ -225,16 +223,55 @@ impl MenuText {
 }
 
 view!(
-    /// `Cls`, with or without a colour.
-    Cls,
-    kinds::CLS
+    /// An ordinary command and its values, such as `Ink 1,2`.
+    Command,
+    kinds::COMMAND_STATEMENT
 );
 
-impl Cls {
-    /// The colour, if there is one.
+impl Command {
+    /// Its name as the program writes it, such as `Screen Open`.
     #[must_use]
-    pub fn colour(&self) -> Option<Expression> {
+    pub fn name(&self) -> String {
+        tokens(self.syntax())
+            .next()
+            .map(|token| token.text().trim_end().to_owned())
+            .unwrap_or_default()
+    }
+
+    /// The numbers in brackets that say which item of a menu it works on.
+    #[must_use]
+    pub fn item(&self) -> Option<Arguments> {
         children(self.syntax()).next()
+    }
+
+    /// Each value in order, or `None` for one that is left out.
+    #[must_use]
+    pub fn values(&self) -> Vec<Option<Expression>> {
+        let mut values = Vec::new();
+        let mut value = None;
+        // The name can have a word straight after it, and so can `To`.
+        let mut after_word = false;
+        let mut open = false;
+        for element in self.syntax().children() {
+            if let Some(token) = element.clone().into_token() {
+                match token.kind() {
+                    kinds::COMMAND if after_word || (!open && value.is_none()) => after_word = true,
+                    kinds::COMMA | kinds::COMMAND | kinds::SEMICOLON => {
+                        values.push(value.take());
+                        open = token.kind() != kinds::SEMICOLON;
+                        after_word = token.kind() == kinds::COMMAND;
+                    }
+                    _ => {}
+                }
+            } else if let Some(found) = element.into_node().and_then(Expression::cast) {
+                value = Some(found);
+                after_word = false;
+            }
+        }
+        if open || value.is_some() {
+            values.push(value);
+        }
+        values
     }
 }
 
@@ -252,11 +289,6 @@ impl Print {
     }
 }
 
-view!(
-    /// `Wait Key`.
-    WaitKey,
-    kinds::WAIT_KEY
-);
 view!(
     /// `End`.
     End,

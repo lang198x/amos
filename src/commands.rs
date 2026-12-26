@@ -5,6 +5,32 @@
 
 use format198x_commodore_amiga_amos::{Command as Entry, EXTENSIONS, Edition, parameters};
 
+/// One of the ways to use a command, in the notation of AMOS's table.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Form(&'static str);
+
+impl Form {
+    pub(crate) fn is_instruction(self) -> bool {
+        self.0.starts_with('I')
+    }
+
+    fn is_reserved_variable(self) -> bool {
+        self.0.starts_with('V')
+    }
+
+    /// The letter for the type of value that it gives.
+    pub(crate) fn gives(self) -> Option<u8> {
+        let letters = self.0.strip_prefix('V').unwrap_or(self.0);
+        letters.bytes().next()
+    }
+
+    /// The values that it takes, and what goes between them.
+    pub(crate) fn values(self) -> &'static str {
+        let after = if self.0.starts_with('V') { 2 } else { 1 };
+        self.0.get(after..).unwrap_or_default()
+    }
+}
+
 /// Which command a word is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Command {
@@ -81,18 +107,74 @@ impl Command {
         USING = 0x04A6,
         DIM = 0x0640,
         REM = 0x064A,
+        AS = 0x01E6,
+        CALL = 0x01EE,
         MENU_TEXT = 0x0964,
-        CLS = 0x0BAE,
-        WAIT_KEY = 0x1290,
+        VARPTR = 0x0614,
+        MATCH = 0x0662,
+        MIN = 0x06EA,
+        MAX = 0x06F6,
+        X_MENU = 0x0832,
+        Y_MENU = 0x0840,
+        ADD = 0x0458,
+        CHANNEL = 0x1F94,
+        DEC = 0x044E,
+        DEFAULT_PALETTE = 0x0CD8,
+        FADE = 0x0DFE,
+        FIELD = 0x1948,
+        FOLLOW = 0x00D4,
+        INC = 0x0444,
+        INPUT = 0x04D0,
+        INPUT_FROM_FILE = 0x04B2,
+        LEFT_TEXT = 0x0528,
+        LINE_INPUT = 0x04DC,
+        LINE_INPUT_FROM_FILE = 0x04BE,
+        LPRINT = 0x0482,
+        MENU_ACTIVE = 0x08EA,
+        MENU_BAR = 0x0862,
+        MENU_CALLED = 0x0934,
+        MENU_DEL = 0x0956,
+        MENU_INACTIVE = 0x08FC,
+        MENU_ITEM_MOVABLE = 0x08BA,
+        MENU_ITEM_STATIC = 0x08D2,
+        MENU_KEY = 0x084E,
+        MENU_LINE = 0x0872,
+        MENU_LINK = 0x0924,
+        MENU_MOVABLE = 0x0894,
+        MENU_ONCE = 0x0946,
+        MENU_SEPARATE = 0x0910,
+        MENU_STATIC = 0x08A8,
+        MENU_TLINE = 0x0882,
+        MID_TEXT = 0x050E,
+        PALETTE = 0x0CFC,
+        POLYGON = 0x0EBA,
+        POLYLINE = 0x0EAC,
+        RIGHT_TEXT = 0x0536,
+        SET_BUFFER = 0x04FE,
+        SET_MENU = 0x081E,
+        SET_STACK = 0x2B9E,
+        SORT = 0x0658,
+        SWAP = 0x00A6,
+        SPRITE = 0x1A94,
+        BOB = 0x1B9E,
+        RAINBOW = 0x0DDC,
+        SCREEN_DISPLAY = 0x0A18,
+        SCREEN_OFFSET = 0x0A36,
+        SCREEN_SIZE = 0x0A4E,
         TRAP = 0x259A,
         ELSE_IF = 0x25A4,
         INCLUDE = 0x25B2,
+        ARRAY = 0x25C0,
         EQUALS = 0xFFA2,
+        PLUS = 0xFFC0,
         MINUS = 0xFFCA,
     }
 
     /// The code of the first operator, `xor`. Every operator comes after it.
     const FIRST_OPERATOR: u16 = 0xFF3E;
+
+    /// The code of the first comparison, `<>`.
+    const FIRST_COMPARISON: u16 = 0xFF66;
 
     /// An operator's priority. AMOS works out the higher of two first, and no
     /// two operators are the same.
@@ -123,11 +205,20 @@ impl Command {
                     | Self::LEFT_SQUARE
                     | Self::RIGHT_SQUARE
                     | Self::TO
+                    | Self::AS
+                    | Self::USING
                     | Self::STEP
                     | Self::THEN
                     | Self::ELSE
                     | Self::ELSE_IF
             )
+    }
+
+    /// Whether it is an operator that compares two values. These come between
+    /// `and` and `+` in AMOS's table.
+    pub(crate) fn is_comparison(self) -> bool {
+        self.priority()
+            .is_some_and(|code| (Self::FIRST_COMPARISON..Self::PLUS.code).contains(&code))
     }
 
     /// Whether it ends a block, or a part of one.
@@ -174,6 +265,11 @@ impl Commands {
         let later = Edition::AmosPro.commands();
         let later = later.filter(|command| !edition.has_command(command.code));
         Self::build(edition, edition.commands().chain(later))
+    }
+
+    /// Whether `Min` and `Max` can compare strings.
+    pub(crate) fn compare_text(&self) -> bool {
+        self.edition != Edition::Amos
     }
 
     /// Whether these are the commands of AMOS Professional.
@@ -251,24 +347,29 @@ impl Commands {
         words.collect::<Vec<_>>().join(" ")
     }
 
-    /// Whether the command gives a value. One name can have several codes, and
-    /// AMOS takes whichever fits.
-    pub(crate) fn gives_value(&self, command: Command) -> bool {
-        let named = |(_, other): &&(&str, Command)| *other == command;
-        let Some((name, _)) = self.words.iter().flatten().find(named) else {
-            return false;
+    /// Every way to use a command, in AMOS's order. One name can have several
+    /// codes, and AMOS takes whichever fits.
+    pub(crate) fn forms(&self, command: Command) -> Vec<Form> {
+        let all = || self.words.iter().flatten();
+        let Some((name, _)) = all().find(|(_, other)| *other == command) else {
+            return Vec::new();
         };
-        let mut same = self
-            .words
+        let same = all().filter(|(other, found)| other == name && found.slot == command.slot);
+        let forms = same.filter_map(|(_, found)| parameters(found.slot, found.code));
+        forms.map(Form).collect()
+    }
+
+    /// Whether the command can start a statement, by AMOS's table.
+    pub(crate) fn is_instruction(&self, command: Command) -> bool {
+        self.forms(command).iter().any(|form| form.is_instruction())
+    }
+
+    /// Whether the command gives a value.
+    pub(crate) fn gives_value(&self, command: Command) -> bool {
+        let forms = self.forms(command);
+        forms
             .iter()
-            .flatten()
-            .filter(|(other, command_)| other == name && command_.slot == command.slot);
-        same.any(|(_, command)| {
-            matches!(
-                command.parameters().as_bytes().first(),
-                Some(b'0'..=b'9' | b'V')
-            )
-        })
+            .any(|form| matches!(form.gives(), Some(b'0'..=b'9')) || form.is_reserved_variable())
     }
 }
 

@@ -1,7 +1,7 @@
 # Design: commands from the edition's table
 
-**Status:** accepted, 2026-12-26. Nothing here is built yet. This is step 6 of the
-[plan](analysis.md).
+**Status:** built, 2026-12-26, for version 0.6.0. This was step 6 of the
+[plan](analysis.md). [What we found](#what-we-found) is at the end.
 
 The parser will read every ordinary AMOS command, such as `Ink` and `Screen Open`,
 from the table that AMOS itself uses. It will also check how many values each one
@@ -58,7 +58,7 @@ About 25 do not follow the table, and keep a module each:
 ## A rule to change
 
 `AGENTS.md` says that each supported instruction has its own module. That would now
-mean hundreds of files that say what the table says. The new rule would be: **an
+mean hundreds of files that say what the table says. The new rule is: **an
 instruction has its own module only if the table does not describe it.**
 
 ## What the parser will give
@@ -83,3 +83,27 @@ each kind of "invalid" before we trust it.
 Whether a value is in range, whether an array has been set up, jumps into a loop,
 and text outside ASCII. The last holds back the most files after this step, so it
 would come next.
+
+## What we found
+
+We tried 109 short programs in the editors. [The results](../../corpus/editions/commands/README.md)
+give 325 answers, and the parser agrees with 306. It never calls something invalid
+that an editor accepts. The others are things that it does not check: arrays with no
+`Dim`, where `Set Buffer` and `Set Stack` can go, and `Add` with a third value but no
+`To`, which AMOS misreads.
+
+The private programs, checked as `pro`:
+
+| Result | Before | After |
+| --- | ---: | ---: |
+| Supported in full | 4 | 488 |
+| Unsupported | 595 | 109 |
+| Called invalid | 17 | 19 |
+| Damaged or not a program | 4 | 4 |
+
+The two new invalid files share a line, `Vdialog$(1,0)=Array(...)`. `Array` gives a
+number. AMOS Professional 2.00 refuses that line as well, so another release probably
+saved them.
+
+`Include` stays unsupported. It is in the table, but the other program can hold any
+names, and `check` cannot see it.

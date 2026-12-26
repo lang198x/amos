@@ -7,7 +7,7 @@ use crate::parser::{Parser, Skip};
 
 pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
     parser.start(kinds::MENU_TEXT);
-    let result = parser.function().and_then(|()| strings(parser));
+    let result = parser.function().and_then(|_| strings(parser));
     parser.finish();
     result
 }
@@ -18,11 +18,11 @@ fn strings(parser: &mut Parser<'_>) -> Result<(), Skip> {
     }
     for _ in 0..3 {
         if !parser.at(Command::COMMA) {
-            parser.expression()?;
+            parser.text()?;
         }
         if !parser.eat(Command::COMMA) {
             return Ok(());
         }
     }
-    parser.expression()
+    parser.text()
 }

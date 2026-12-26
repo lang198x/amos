@@ -1,4 +1,4 @@
-//! What the typed views of loops, jumps, procedures and data give back.
+//! What the typed views of loops, jumps, procedures, data and commands give back.
 
 #[path = "support/invariants.rs"]
 mod invariants;
@@ -178,5 +178,36 @@ fn lists_of_names_give_each_name() -> Result<(), ParseError> {
     let values = view!(Data, "Data 1,,\"a\"").values();
     let values: Vec<_> = values.into_iter().map(shown).collect();
     assert_eq!(values, ["1", "none", "\"a\""]);
+    Ok(())
+}
+
+#[test]
+fn a_command_gives_its_name_and_values() -> Result<(), ParseError> {
+    for (source, name, wanted) in [
+        ("Cls", "Cls", vec![]),
+        ("Ink 1,2", "Ink", vec!["1", "2"]),
+        ("Ink ,2", "Ink", vec!["none", "2"]),
+        ("Ink 1,", "Ink", vec!["1", "none"]),
+        ("Bar 1,2 To 3,4", "Bar", vec!["1", "2", "3", "4"]),
+        ("Polygon To 3,4", "Polygon", vec!["3", "4"]),
+        ("Channel 1 To Sprite 2", "Channel", vec!["1", "2"]),
+        ("Field 1,2 As A$", "Field", vec!["1", "2", "A$"]),
+        ("Input \"n\";A,B$", "Input", vec!["\"n\"", "A", "B$"]),
+        ("Input A;", "Input", vec!["A"]),
+    ] {
+        let command = view!(Command, source);
+        let values = command.values().into_iter().map(shown).collect::<Vec<_>>();
+        assert_eq!(
+            (command.name().as_str(), values),
+            (name, wanted.iter().map(ToString::to_string).collect()),
+            "{source}"
+        );
+        assert!(command.item().is_none(), "{source}");
+    }
+    let command = view!(Command, "Set Menu(1,2) To 3,4");
+    assert_eq!(command.name(), "Set Menu");
+    assert_eq!(shown(command.item()), "(1,2)");
+    let values: Vec<_> = command.values().into_iter().map(shown).collect();
+    assert_eq!(values, ["3", "4"]);
     Ok(())
 }

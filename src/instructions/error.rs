@@ -6,7 +6,7 @@ use crate::parser::{Parser, Skip};
 pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
     parser.start(kinds::RAISE_ERROR);
     parser.bump();
-    let result = parser.expression();
+    let result = parser.number();
     parser.finish();
     result
 }

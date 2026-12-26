@@ -9,7 +9,7 @@ pub(super) fn parse(parser: &mut Parser<'_>, command: Command) -> Result<(), Ski
     parser.start(kinds::EVERY);
     parser.bump();
     let result = if command == Command::EVERY {
-        parser.expression().and_then(|()| action(parser))
+        parser.number().and_then(|()| action(parser))
     } else {
         Ok(())
     };
