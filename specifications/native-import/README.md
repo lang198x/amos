@@ -84,5 +84,6 @@ conflict with the agreed boundary and is not proposed.
 - [Placement decision](https://github.com/format198x/format198x/blob/main/decisions/commodore-amiga-amos.md): kept in Format198x, with the reader.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
-The next step is analysis of a listed program with the existing parser. Native writing, compilation, execution, bank decoding,
+The next step is analysis of a listed program with the existing parser. The
+[plan](analysis.md) is proposed, not built. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.
