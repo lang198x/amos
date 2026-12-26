@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.2.0**, separate from the highlighting
+The Rust parser preview is version **0.2.1**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.2.0 --locked`, or add
-`lang198x-amos = "0.2.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.2.0.md)
+`cargo install lang198x-amos --version 0.2.1 --locked`, or add
+`lang198x-amos = "0.2.1"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.2.1.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -61,7 +61,6 @@ error says what is missing, and the command exits with 2. That happens with:
 
 - commands from extensions other than Music, Compact, Request, Compiler and
   IOPorts;
-- double-precision numbers, which a program has after `Set Double Precision`;
 - procedures that are machine code, or that their author locked;
 - text outside plain ASCII, shown as `\xNN`. AMOS programs often use codes from
   AMOS's own fonts, so no standard encoding is right.
