@@ -131,9 +131,9 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "format198x-commodore-amiga-amos"
-version = "0.1.3"
+version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76870b309fc8fb0b8957522a078fbd3a3eafd45c6aa4e584af8e4605157302a8"
+checksum = "272da7a0122fc9ed107feb0d626da3157377373ea821f0c3f212a9f843bf8f1d"
 
 [[package]]
 name = "getrandom"
@@ -165,7 +165,7 @@ dependencies = [
 
 [[package]]
 name = "lang198x-amos"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "format198x-commodore-amiga-amos",
  "proptest",

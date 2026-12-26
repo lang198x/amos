@@ -1,0 +1,13 @@
+Rem Names and spaces
+A=Abs(-3)
+B=Int(2.5)
+C=Sgn(-3)
+Print Abs(A),Int(C#)
+D=A+Abs(B)*Int(C#)
+If Abs(A)=3 Then Print Int(1.5)
+Get Bob Palette
+Get Sprite Palette
+Get Bob Palette 3
+Get Sprite Palette 3
+Tutor
+Get Bob 1,0,0 To 16,16

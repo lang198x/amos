@@ -12,7 +12,7 @@ its earlier Save/Load evidence. No native file bytes are published here.
 ranges at commit `533b4b1f5acd604814513f78e02c7b4796cb0531`. It includes
 links to each range. These are source observations, not proof that those files
 built our tested binaries. The source's 2.00 version marker does not establish
-that equivalence. Creator and Easy token tables still need their own evidence.
+that equivalence. The trials below cover the names in the Creator and Easy token tables.
 
 | Binding | Observation and design consequence |
 | --- | --- |
@@ -52,16 +52,20 @@ commands, and 548 use extensions with no table in that source. The
 has the details and says how to repeat it. The programs are not published.
 
 The programs came from Creator 1.1 to Professional 2.00. Every built-in code in
-them is in Professional's table. That does not prove that an older edition gave
-each code the same name. A separate
-[trial in Professional 2.00](../../corpus/editions/listing/pro/README.md) compared
-our listing with text that edition saved.
+them is in Professional's table.
+
+Separate trials compared our listing with text saved by
+[Professional 2.00](../../corpus/editions/listing/pro/README.md),
+[Creator 1.1](../../corpus/editions/listing/creator/README.md) and
+[Easy 1.01](../../corpus/editions/listing/easy/README.md). They also compared the
+command tables. Easy has two names that differ from Professional's; Creator has
+none.
 
 ## Unknowns to keep visible
 
 | Area | Evidence still needed |
 | --- | --- |
-| Creator and Easy revisions | Original token tables, saved fixtures, source/export comparisons and revision bounds. The same file family may cover several runtimes. |
+| Creator and Easy revisions | Releases other than Creator 1.1 and Easy 1.01, and the bounds between them. The same file family may cover several runtimes. |
 | Pro revisions | Header variants, changed token offsets, math modes and native fixtures from each claimed revision. |
 | Extensions, including AMOS 3D | Exact installed table identities, slot bindings and payload rules. The 59-record lexical inventory is not a native-token map. |
 | Text | Guest character encoding, keyboard/editor normalization, names, comments and strings outside the ASCII subset. |
