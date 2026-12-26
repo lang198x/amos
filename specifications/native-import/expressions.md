@@ -1,6 +1,6 @@
 # Design: expressions, assignments, Print and If
 
-**Status:** proposed, 2026-12-26. Nothing here is built. This is step 4 of the
+**Status:** accepted, 2026-12-26. Nothing here is built yet. This is step 4 of the
 [plan](analysis.md).
 
 The parser will read any AMOS expression, and use it in assignments, `Print` and
@@ -59,7 +59,7 @@ A text listing uses AMOS Professional's table, as its only profile does now.
 ## Moving to the shared tree first
 
 Our [first decision](../../decisions/first-language-kit.md) was to move AMOS to
-`lang198x-syntax` when it gains a formatter. I propose to move now instead:
+`lang198x-syntax` when it gains a formatter. We will move now instead:
 
 - Steps 4 to 6 write most of the parser. Writing it once is less work than
   writing it and then moving it.
