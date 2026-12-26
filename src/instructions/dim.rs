@@ -12,7 +12,7 @@ pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
         if parser.peek() == Some(Kind::Name)
             && parser.second() == Some(Kind::Command(Command::LEFT_BRACKET))
         {
-            parser.named(kinds::NAME, kinds::ARRAY_ITEM)
+            parser.named(kinds::NAME, kinds::ARRAY_ITEM).map(|_| ())
         } else {
             Err(parser.unexpected("an array and its size are missing"))
         }

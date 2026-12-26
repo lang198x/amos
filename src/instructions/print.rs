@@ -1,4 +1,4 @@
-//! `Print` and `Print #`. A comma or a semicolon goes between values, and one
+//! `Print`, `Print #` and `Lprint`. A comma or a semicolon goes between values, and one
 //! can also come last. `Using` and a format can come before each value.
 
 use crate::commands::Command;
@@ -18,7 +18,7 @@ pub(super) fn parse(parser: &mut Parser<'_>, command: Command) -> Result<(), Ski
 }
 
 fn to_file(parser: &mut Parser<'_>) -> Result<(), Skip> {
-    parser.expression()?;
+    parser.number()?;
     if parser.eat(Command::COMMA) {
         values(parser)
     } else {
@@ -29,7 +29,7 @@ fn to_file(parser: &mut Parser<'_>) -> Result<(), Skip> {
 fn values(parser: &mut Parser<'_>) -> Result<(), Skip> {
     while !parser.at_statement_end() {
         if parser.eat(Command::USING) {
-            parser.expression()?;
+            parser.text()?;
             if !parser.eat(Command::SEMICOLON) {
                 return Err(parser.unexpected("a semicolon is missing after this format"));
             }

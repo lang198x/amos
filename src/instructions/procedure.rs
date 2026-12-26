@@ -39,20 +39,20 @@ fn header(parser: &mut Parser<'_>) -> Result<(), Skip> {
     }
     let name = parser.here();
     parser.bump();
-    let mut count = 0;
+    let mut types = Vec::new();
     let mut parameters = Ok(());
     if parser.at(Command::LEFT_SQUARE) {
         parser.start(kinds::PARAMETERS);
         parser.bump();
         parameters = parser
             .list(|parser| {
-                count += 1;
-                parser.parameter()
+                types.push(parser.parameter()?);
+                Ok(())
             })
             .and_then(|()| parser.close_square());
         parser.finish();
     }
-    parser.define_procedure(&name, parameters.is_ok().then_some(count));
+    parser.define_procedure(&name, parameters.is_ok().then_some(types));
     parameters?;
     alone(parser, "Procedure must be alone on its line")
 }

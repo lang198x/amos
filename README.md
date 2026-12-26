@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.5.0**, separate from the highlighting
+The Rust parser preview is version **0.6.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.5.0 --locked`, or add
-`lang198x-amos = "0.5.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.5.0.md)
+`cargo install lang198x-amos --version 0.6.0 --locked`, or add
+`lang198x-amos = "0.6.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.6.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -288,11 +288,11 @@ See the [Interface inventory and limits](https://github.com/lang198x/amos/blob/m
 
 ## Verify source analysis
 
-The parser reads [expressions, `If`, loops, labels, procedures and data](docs/coverage.md)
-by AMOS's own rules, which differ from most languages. We tried them in all three
-editions, for [expressions](corpus/editions/expressions/README.md) and for
-[loops, labels and procedures](corpus/editions/structure/README.md). Most other
-commands stay unsupported.
+The parser reads [almost every AMOS command](docs/coverage.md) by AMOS's own rules,
+which differ from most languages. We tried them in all three editions, for
+[expressions](corpus/editions/expressions/README.md),
+[loops, labels and procedures](corpus/editions/structure/README.md), and
+[commands and their values](corpus/editions/commands/README.md).
 
 See the [testing guide](https://github.com/lang198x/amos/blob/main/docs/testing.md) for fixture checks, generated property
 tests and a bounded fuzz run. These checks test the host parser; native trials

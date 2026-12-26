@@ -2,27 +2,27 @@
 
 use crate::commands::Command;
 use crate::kinds;
-use crate::parser::{Parser, Skip};
+use crate::parser::{Parser, Skip, Type};
 
 pub(crate) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
     parser.start(kinds::ASSIGNMENT);
     let result = parser
         .named(kinds::NAME, kinds::ARRAY_ITEM)
-        .and_then(|()| value(parser));
+        .and_then(|found| value(parser, found));
     parser.finish();
     result
 }
 
 pub(super) fn parse_reserved(parser: &mut Parser<'_>) -> Result<(), Skip> {
     parser.start(kinds::ASSIGNMENT);
-    let result = parser.function().and_then(|()| value(parser));
+    let result = parser.function().and_then(|found| value(parser, found));
     parser.finish();
     result
 }
 
-fn value(parser: &mut Parser<'_>) -> Result<(), Skip> {
+fn value(parser: &mut Parser<'_>, wanted: Type) -> Result<(), Skip> {
     if !parser.eat(Command::EQUALS) {
         return Err(parser.unexpected("an equals sign is missing"));
     }
-    parser.expression()
+    parser.of_type(wanted)
 }

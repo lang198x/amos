@@ -16,7 +16,7 @@ pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
         if parser.at(Command::COMMA) || parser.at_statement_end() {
             Ok(())
         } else {
-            parser.expression()
+            parser.expression().map(|_| ())
         }
     });
     parser.finish();

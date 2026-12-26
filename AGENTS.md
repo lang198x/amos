@@ -11,8 +11,9 @@ snapshots, tokenised programs or private media paths. Format198x owns native
 file codecs; native output and execution are follow-on work.
 Use docs/plans/ and decisions/ for implementation plans and adopted designs.
 
-Keep source files small and focused. Each supported AMOS instruction has its own
-module under src/instructions/. Keep the dispatcher explicit; no registration or
+Keep source files small and focused. Most AMOS commands are read
+from the edition's table in src/instructions/table.rs. An instruction has its own
+module there only if the table does not describe it. Keep the dispatcher explicit; no registration or
 plugin framework is needed. Split tests by concern as coverage grows.
 
 Consult [release readiness](decisions/marketplace-release-readiness.md) before

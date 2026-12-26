@@ -7,7 +7,7 @@ use crate::parser::{Parser, Skip};
 pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
     parser.start(kinds::ON);
     parser.bump();
-    let result = parser.expression().and_then(|()| list(parser));
+    let result = parser.number().and_then(|()| list(parser));
     parser.finish();
     result
 }

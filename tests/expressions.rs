@@ -44,7 +44,9 @@ fn shape(expression: &Expression) -> String {
 }
 
 fn shape_of(source: &str) -> Result<String, ParseError> {
-    let parsed = parse(&format!("A={source}"), Edition::AmosPro)?;
+    let text = source.starts_with("At(") || source.starts_with("Bin$(");
+    let name = if text { "A$" } else { "A" };
+    let parsed = parse(&format!("{name}={source}"), Edition::AmosPro)?;
     assert_eq!(parsed.diagnostics(), [], "{source}");
     let [Statement::Assignment(assignment)] = &statements(&parsed)[..] else {
         panic!("{source} is one assignment")

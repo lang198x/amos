@@ -1,12 +1,12 @@
 # Coverage and result meanings
 
 Use the published preview to colour plain-text AMOS listings. Use the Rust
-parser to inspect the small set of forms below. Colour, parsed structure and
+parser to inspect the forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.5.0; the table below describes current source,
-including [loops, labels and procedures](../specifications/native-import/structure.md).
+four grammars. Rust is 0.6.0; the table below describes current source,
+including [commands from AMOS's own table](../specifications/native-import/commands.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
 ## Forms the parser understands
@@ -16,16 +16,22 @@ See [release evidence](releases/0.3.0.md) for the published assets.
 | Expressions | Numbers, strings, variables, array items, functions, `Fn`, brackets and every operator. |
 | Assignment | To a variable, an array item, or a reserved variable such as `X Mouse`. `Menu$` takes up to four strings. |
 | `If` | Both forms: up to `End If`, and with `Then` on one line. `Else`, `Else If` and nesting. |
-| `Print` and `Print #` | Any values, with `,` and `;`, and `Using`. |
-| `Cls` | No argument, or a colour. Not the form for part of a screen. |
-| `Wait Key` and `End` | No arguments. |
+| `Print`, `Print #` and `Lprint` | Any values, with `,` and `;`, and `Using`. |
+| Commands | Every command in the edition's table, such as `Ink` and `Screen Open`, with the number and type of its values. |
+| Commands with their own rules | `Input`, `Inc`, `Dec`, `Add`, `Swap`, `Sort`, `Mid$=`, `Palette`, `Fade`, `Polyline`, `Field`, `Call`, `Channel`, `Follow`, `Set Buffer` and the menu commands. |
 | Loops | `For`, `Repeat`, `While` and `Do`, with `Exit` and `Exit If`. A loop that crosses an `If` is unsupported. |
 | Labels and jumps | Names and line numbers. `Goto`, `Gosub`, `Return`, `Pop`, `On`, `On Error`, `On Break Proc`, `On Menu`, `Every`, `Resume`, `Error` and `Trap`. |
 | Procedures | `Procedure`, `End Proc`, `Pop Proc`, and calls with or without `Proc`. |
 | Data and names | `Data`, `Read`, `Restore`, `Dim`, `Shared`, `Global` and `Def Fn`. |
 
-Other commands remain unsupported. The parser keeps their source. It does not run
-code, check types, count the arguments of a function, or look for an array's `Dim`.
+`Include` is unsupported, and so is a command from an extension that we have no
+names for. The parser keeps their source. It does not run code, check whether a value
+is in range, or look for an array's `Dim`.
+
+**Values must be of the right type.** AMOS has two, numbers and strings, and does
+not turn one into the other. A value can be left out beside a comma, as in `Ink ,2`,
+and counts as a number. [Trials](../corpus/editions/commands/README.md) show what each
+edition accepts.
 
 **Every label and procedure must be there.** A jump to a missing label is invalid,
 and so is a call to a missing procedure, or one with the wrong number of arguments.
@@ -50,17 +56,17 @@ Empty colon statements remain unsupported.
 ## What a result means
 
 `SupportedStructure` means the parser knows each form in the listing. It does
-not check value ranges, types, palette limits or whether execution will finish.
+not check value ranges, palette limits or whether execution will finish.
 A whole number that AMOS cannot hold is unsupported, because AMOS drops its digits.
 A success does not show that another AMOS edition accepts the code.
 
 `Unsupported` means a form falls outside this parser. For example, AMOS accepts
-`Wait 50`, but this parser does not yet support it. Any unsupported form prevents
-success. A program that uses `Include` is unsupported, and `check` does not call its
+a loop that crosses an `If`, but this parser does not support it. Any unsupported
+form prevents success. A program that uses `Include` is unsupported, and `check` does not call its
 missing names wrong, because they can be in the other file.
 
 `Invalid` means text breaks a rule that this parser checks. Examples include an
-open string, a missing value, an `If` without its `End If`, or something left over
+open string, a missing value, a string where a number should be, an `If` without its `End If`, or something left over
 at the end of a statement. `Prit` is invalid unless the program has a procedure
 called `Prit`. An unsupported form is not, on that basis alone, invalid AMOS.
 

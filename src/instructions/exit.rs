@@ -11,7 +11,7 @@ pub(super) fn parse(parser: &mut Parser<'_>, command: Command) -> Result<(), Ski
     parser.start(kinds::EXIT);
     parser.bump();
     let count = if command == Command::EXIT_IF {
-        parser.expression().and_then(|()| {
+        parser.truth().and_then(|()| {
             if !parser.eat(Command::COMMA) {
                 Ok(1)
             } else if parser.peek() == Some(Kind::Integer) {

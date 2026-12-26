@@ -29,8 +29,8 @@ pub use expression::{
     UnaryExpr,
 };
 pub use statement::{
-    Assignment, Cls, Else, ElseIf, End, IfBlock, IfLine, MenuText, Print, SourceFile, Statement,
-    Unsupported, WaitKey,
+    Assignment, Command, Else, ElseIf, End, IfBlock, IfLine, MenuText, Print, SourceFile,
+    Statement, Unsupported,
 };
 pub use structure::{
     Call, Data, DefFn, Dim, DoLoop, EndProc, Every, Exit, ForLoop, Global, Gosub, Goto, LabelDef,
