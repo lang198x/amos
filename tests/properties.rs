@@ -2,8 +2,8 @@
 mod invariants;
 
 use invariants::statements;
-use lang198x_amos::ast::{Statement, View as _};
-use lang198x_amos::{Edition, parse};
+use lang198x_amos::ast::Statement;
+use lang198x_amos::{Edition, kinds, parse};
 use proptest::prelude::*;
 
 proptest! {
@@ -66,15 +66,14 @@ proptest! {
         newline in prop::sample::select(vec!["\n", "\r", "\r\n"]),
         broken_string in any::<bool>(),
     ) {
-        // An `If` would take the next line into its block.
-        prop_assume!(!tail.to_ascii_lowercase().contains("if"));
         let prefix = if broken_string { "Print \"" } else { "UnknownCall " };
         let source = format!("{prefix}{tail}{newline}End");
         let parsed = parse(&source, Edition::AmosPro)?;
-        let found = statements(&parsed);
         prop_assert!(!parsed.diagnostics().is_empty());
-        prop_assert!(matches!(found.last(), Some(Statement::End(_))));
-        prop_assert_eq!(found.last().map(|s| s.syntax().text_range().start().to_usize()), Some(source.len() - 3));
+        // The tail can start a block, which then holds the next line.
+        let mut nodes = parsed.tree().root().descendants();
+        prop_assert!(nodes.any(|node| node.kind() == kinds::END
+            && node.text_range().start().to_usize() == source.len() - 3));
         invariants::source_contract(&source);
     }
 }

@@ -1,19 +1,10 @@
-//! `A=1`, `A(1)=2` and `X Mouse=3`. A name with neither a bracket nor an equals
-//! sign after it calls a procedure.
+//! `A=1`, `A(1)=2` and `X Mouse=3`.
 
 use crate::commands::Command;
 use crate::kinds;
 use crate::parser::{Parser, Skip};
 
 pub(crate) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
-    if !parser.follows(Command::EQUALS) && !parser.follows(Command::LEFT_BRACKET) {
-        parser.unsupported("procedure calls are not supported yet");
-        parser.start(kinds::CALL);
-        parser.bump();
-        parser.rest();
-        parser.finish();
-        return Ok(());
-    }
     parser.start(kinds::ASSIGNMENT);
     let result = parser
         .named(kinds::NAME, kinds::ARRAY_ITEM)

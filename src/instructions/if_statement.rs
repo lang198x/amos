@@ -3,7 +3,7 @@
 use crate::commands::Command;
 use crate::kinds;
 use crate::lexer::Kind;
-use crate::parser::{Parser, Skip, Within};
+use crate::parser::{Block, Parser, Skip};
 
 pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
     let place = parser.here();
@@ -30,57 +30,54 @@ pub(super) fn parse(parser: &mut Parser<'_>) -> Result<(), Skip> {
 
 fn line(parser: &mut Parser<'_>) {
     parser.bump();
-    branch(parser, Within::Line);
+    branch(parser, Block::Line);
     if parser.at(Command::ELSE) {
         parser.start(kinds::ELSE);
         parser.bump();
         parser.eat(Command::COLON);
-        branch(parser, Within::Line);
+        branch(parser, Block::Line);
         parser.finish();
     }
 }
 
 fn block(parser: &mut Parser<'_>, start: &crate::Span) {
     parser.separator();
-    parser.statements(Within::Block);
-    while parser.at(Command::ELSE_IF) {
+    let mut open = parser.inside(Block::If);
+    while open && parser.at(Command::ELSE_IF) {
         parser.start(kinds::ELSE_IF);
         parser.bump();
         parser.condition();
         parser.separator();
-        parser.statements(Within::Block);
+        open = parser.inside(Block::If);
         parser.finish();
     }
-    if parser.at(Command::ELSE) {
+    if open && parser.at(Command::ELSE) {
         parser.start(kinds::ELSE);
         parser.bump();
         parser.eat(Command::COLON);
-        branch(parser, Within::Block);
+        open = branch(parser, Block::If);
         parser.finish();
+        while open && (parser.at(Command::ELSE) || parser.at(Command::ELSE_IF)) {
+            let name = parser.next_name();
+            parser.unexpected(&format!("{name} cannot come after Else"));
+            parser.skip_token();
+            open = parser.inside(Block::If);
+        }
     }
-    if parser.eat(Command::END_IF) {
-        return;
-    }
-    if parser.peek().is_none() {
+    if open && !parser.eat(Command::END_IF) {
         parser.invalid(start, "If without End If");
-    } else {
-        let name = parser.next_name();
-        parser.unexpected(&format!("{name} cannot come after Else"));
-        parser.skip_token();
-        parser.statements(Within::Block);
-        parser.eat(Command::END_IF);
     }
 }
 
 /// Reads the statements after `Then` or `Else`, or the line number to go to.
-fn branch(parser: &mut Parser<'_>, within: Within) {
+/// Says whether the `If` still needs its end.
+fn branch(parser: &mut Parser<'_>, block: Block) -> bool {
     if parser.peek() == Some(Kind::LabelReference) {
-        parser.unsupported("labels are not supported yet");
-        parser.bump();
-        if within == Within::Line {
-            return;
+        parser.line_number();
+        if block == Block::Line {
+            return true;
         }
         parser.separator();
     }
-    parser.statements(within);
+    parser.inside(block)
 }

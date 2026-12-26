@@ -31,20 +31,62 @@ impl Command {
         RIGHT_SQUARE = 0x008C,
         TO = 0x0094,
         NOT = 0x009C,
+        DEF_FN = 0x00B0,
         FN = 0x00BC,
+        RESUME_NEXT = 0x00E0,
+        ON_MENU_DEL = 0x0168,
+        ON_MENU_ON = 0x017A,
+        ON_MENU_OFF = 0x018A,
+        EVERY_ON = 0x019C,
+        EVERY_OFF = 0x01AA,
+        FOR = 0x023C,
+        NEXT = 0x0246,
+        REPEAT = 0x0250,
+        UNTIL = 0x025C,
+        WHILE = 0x0268,
+        WEND = 0x0274,
+        DO = 0x027E,
+        LOOP = 0x0286,
+        EXIT_IF = 0x0290,
+        EXIT = 0x029E,
+        GOTO = 0x02A8,
+        GOSUB = 0x02B2,
         IF = 0x02BE,
         THEN = 0x02C6,
         ELSE = 0x02D0,
         END_IF = 0x02DA,
+        ON_ERROR = 0x02E6,
+        ON_BREAK_PROC = 0x02F4,
+        ON_MENU = 0x0308,
+        ON = 0x0316,
+        RESUME_LABEL = 0x031E,
+        RESUME = 0x0330,
+        POP_PROC = 0x033C,
+        EVERY = 0x034A,
+        STEP = 0x0356,
+        RETURN = 0x0360,
+        POP = 0x036C,
+        PROCEDURE = 0x0376,
+        PROC = 0x0386,
+        END_PROC = 0x0390,
+        SHARED = 0x039E,
+        GLOBAL = 0x03AA,
         END = 0x03B6,
+        ERROR = 0x03EE,
+        DATA = 0x0404,
+        READ = 0x040E,
+        RESTORE = 0x0418,
         PRINT_TO_FILE = 0x046A,
         PRINT = 0x0476,
         USING = 0x04A6,
+        DIM = 0x0640,
         REM = 0x064A,
         MENU_TEXT = 0x0964,
         CLS = 0x0BAE,
         WAIT_KEY = 0x1290,
+        TRAP = 0x259A,
         ELSE_IF = 0x25A4,
+        INCLUDE = 0x25B2,
         EQUALS = 0xFFA2,
         MINUS = 0xFFCA,
     }
@@ -81,10 +123,26 @@ impl Command {
                     | Self::LEFT_SQUARE
                     | Self::RIGHT_SQUARE
                     | Self::TO
+                    | Self::STEP
                     | Self::THEN
                     | Self::ELSE
                     | Self::ELSE_IF
             )
+    }
+
+    /// Whether it ends a block, or a part of one.
+    pub(crate) const fn ends_block(self) -> bool {
+        matches!(
+            self,
+            Self::ELSE
+                | Self::ELSE_IF
+                | Self::END_IF
+                | Self::END_PROC
+                | Self::LOOP
+                | Self::NEXT
+                | Self::UNTIL
+                | Self::WEND
+        )
     }
 
     /// Whether it is a reserved variable, which a program can set.
@@ -96,6 +154,7 @@ impl Command {
 /// The commands of one edition, with the extensions that AMOS Professional
 /// supplies, in their usual slots.
 pub(crate) struct Commands {
+    edition: Edition,
     operators: Vec<(&'static str, Command)>,
     /// The rest by their first letter, in the order AMOS looks for them.
     /// Punctuation comes last.
@@ -104,7 +163,7 @@ pub(crate) struct Commands {
 
 impl Commands {
     pub(crate) fn new(edition: Edition) -> Self {
-        Self::build(edition.commands())
+        Self::build(edition, edition.commands())
     }
 
     /// Every edition's commands, by the names that this one gives them.
@@ -114,16 +173,22 @@ impl Commands {
     pub(crate) fn all(edition: Edition) -> Self {
         let later = Edition::AmosPro.commands();
         let later = later.filter(|command| !edition.has_command(command.code));
-        Self::build(edition.commands().chain(later))
+        Self::build(edition, edition.commands().chain(later))
     }
 
-    fn build(built_in: impl Iterator<Item = &'static Entry<'static>>) -> Self {
+    /// Whether these are the commands of AMOS Professional.
+    pub(crate) fn are_professional(&self) -> bool {
+        self.edition == Edition::AmosPro
+    }
+
+    fn build(edition: Edition, built_in: impl Iterator<Item = &'static Entry<'static>>) -> Self {
         let built_in = built_in.map(|command| (command.name, command.code, 0));
         let extensions = EXTENSIONS.iter().flat_map(|extension| {
             let commands = extension.commands.iter();
             commands.map(|command| (command.name, command.code, extension.slot))
         });
         let mut commands = Self {
+            edition,
             operators: Vec::new(),
             words: std::array::from_fn(|_| Vec::new()),
         };

@@ -1,6 +1,14 @@
 //! Views of statements.
 
-use super::{Expression, View, children, kinds, listed, view, view_enum};
+use super::{
+    Expression, View, children, kinds, listed,
+    structure::{
+        Call, Data, DefFn, Dim, DoLoop, Every, Exit, ForLoop, Global, Gosub, Goto, LabelDef, On,
+        OnBreak, OnError, OnMenu, Pop, PopProc, Procedure, RaiseError, Read, RepeatLoop, Restore,
+        Resume, Return, Shared, Trap, WhileLoop,
+    },
+    view, view_enum,
+};
 
 view!(
     /// A whole program.
@@ -34,8 +42,62 @@ view_enum! {
         WaitKey(WaitKey),
         /// `End`.
         End(End),
-        /// A statement that may call a procedure.
+        /// A call to a procedure.
         Call(Call),
+        /// `For` and its statements.
+        ForLoop(ForLoop),
+        /// `Repeat` and its statements.
+        RepeatLoop(RepeatLoop),
+        /// `While` and its statements.
+        WhileLoop(WhileLoop),
+        /// `Do` and its statements.
+        DoLoop(DoLoop),
+        /// `Exit` or `Exit If`.
+        Exit(Exit),
+        /// A label where it is defined.
+        LabelDef(LabelDef),
+        /// `Goto`, or a line number after `Then` or `Else`.
+        Goto(Goto),
+        /// `Gosub`.
+        Gosub(Gosub),
+        /// `Return`.
+        Return(Return),
+        /// `Pop`.
+        Pop(Pop),
+        /// `On` and a list.
+        On(On),
+        /// `On Error`.
+        OnError(OnError),
+        /// `On Break Proc`.
+        OnBreak(OnBreak),
+        /// `On Menu`.
+        OnMenu(OnMenu),
+        /// `Every`.
+        Every(Every),
+        /// `Resume`.
+        Resume(Resume),
+        /// `Error`.
+        RaiseError(RaiseError),
+        /// `Trap` and the statement after it.
+        Trap(Trap),
+        /// `Procedure` and its statements.
+        Procedure(Procedure),
+        /// `Pop Proc`.
+        PopProc(PopProc),
+        /// `Shared`.
+        Shared(Shared),
+        /// `Global`.
+        Global(Global),
+        /// `Dim`.
+        Dim(Dim),
+        /// `Data`.
+        Data(Data),
+        /// `Read`.
+        Read(Read),
+        /// `Restore`.
+        Restore(Restore),
+        /// `Def Fn`.
+        DefFn(DefFn),
         /// A statement that this parser does not support yet.
         Unsupported(Unsupported),
     }
@@ -199,11 +261,6 @@ view!(
     /// `End`.
     End,
     kinds::END
-);
-view!(
-    /// A statement that may call a procedure.
-    Call,
-    kinds::CALL
 );
 view!(
     /// A statement that this parser does not support yet.
