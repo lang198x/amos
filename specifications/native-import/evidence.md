@@ -53,7 +53,9 @@ has the details and says how to repeat it. The programs are not published.
 
 The programs came from Creator 1.1 to Professional 2.00. Every built-in code in
 them is in Professional's table. That does not prove that an older edition gave
-each code the same name, and running the lister alone is not a trial in AMOS.
+each code the same name. A separate
+[trial in Professional 2.00](../../corpus/editions/listing/pro/README.md) compared
+our listing with text that edition saved.
 
 ## Unknowns to keep visible
 

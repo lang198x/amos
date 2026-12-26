@@ -1,0 +1,1286 @@
+Rem Listing trial
+:
+,
+;
+#
+(
+)
+[
+]
+to
+not
+swap
+def fn
+fn
+follow off
+follow
+resume next
+inkey$
+repeat$
+zone$
+border$
+double buffer
+start
+length
+doke
+on menu del
+on menu on
+on menu off
+every on
+every off
+logbase
+logic
+asc
+as
+call
+execall
+gfxcall
+doscall
+intcall
+freeze
+for
+next
+repeat
+until
+while
+wend
+do
+loop
+exit if
+exit
+goto
+gosub
+if
+then
+else
+end if
+on error
+on break proc
+on menu
+on
+resume label
+resume
+pop proc
+every
+step
+return
+pop
+procedure
+proc
+end proc
+shared
+global
+end
+stop
+param#
+param$
+param
+error
+errn
+data
+read
+restore
+break off
+break on
+inc
+dec
+add
+print #
+print
+lprint
+input$
+using
+input #
+line input #
+input
+line input
+run
+set buffer
+mid$
+left$
+right$
+flip$
+chr$
+space$
+string$
+upper$
+lower$
+str$
+val
+bin$
+hex$
+len
+instr
+tab$
+free
+varptr
+remember x
+remember y
+dim
+rem
+'
+sort
+match
+edit
+direct
+rnd
+randomize
+sgn
+abs
+int
+radian
+degree
+pi#
+fix
+min
+max
+sin
+cos
+tan
+asin
+acos
+atan
+hsin
+hcos
+htan
+sqr
+log
+ln
+exp
+menu to bank
+bank to menu
+menu on
+menu off
+menu calc
+menu mouse on
+menu mouse off
+menu base
+set menu
+x menu
+y menu
+menu key
+menu bar
+menu line
+menu tline
+menu movable
+menu static
+menu item movable
+menu item static
+menu active
+menu inactive
+menu separate
+menu link
+menu called
+menu once
+menu del
+menu$
+choice
+screen copy
+screen clone
+screen open
+screen close
+screen display
+screen offset
+screen size
+screen colour
+screen to front
+screen to back
+screen hide
+screen show
+screen swap
+save iff
+view
+auto view off
+auto view on
+screen base
+screen width
+screen height
+get palette
+cls
+def scroll
+x hard
+y hard
+x screen
+y screen
+x text
+y text
+screen
+hires
+lowres
+dual playfield
+dual priority
+wait vbl
+default palette
+default
+palette
+colour back
+colour
+flash off
+flash
+shift off
+shift up
+shift down
+set rainbow
+rainbow del
+rainbow
+rain
+fade
+phybase
+physic
+autoback
+plot
+point
+draw to
+draw
+ellipse
+circle
+polyline
+polygon
+bar
+box
+paint
+gr locate
+text length
+text styles
+text base
+text
+set text
+set paint
+get fonts
+get disc fonts
+get rom fonts
+set font
+font$
+hslider
+vslider
+set slider
+set pattern
+set line
+ink
+gr writing
+clip
+set tempras
+appear
+zoom
+get cblock
+put cblock
+del cblock
+get block
+put block
+del block
+key speed
+key state
+key shift
+joy
+jup
+jdown
+jleft
+jright
+fire
+true
+false
+put key
+scancode
+scanshift
+clear key
+wait key
+wait
+key$
+scan$
+timer
+wind open
+wind close
+wind save
+wind move
+wind size
+window
+windon
+locate
+clw
+home
+curs pen
+pen$
+paper$
+at
+pen
+paper
+centre
+border
+writing
+title top
+title bottom
+curs off
+curs on
+inverse off
+inverse on
+under off
+under on
+shade off
+shade on
+scroll off
+scroll on
+scroll
+cup$
+cdown$
+cleft$
+cright$
+cup
+cdown
+cleft
+cright
+memorize x
+memorize y
+cmove$
+cmove
+cline
+hscroll
+vscroll
+set tab
+set curs
+x curs
+y curs
+x graphic
+y graphic
+xgr
+ygr
+reserve zone
+reset zone
+set zone
+zone
+hzone
+scin
+mouse screen
+mouse zone
+set input
+close workbench
+close editor
+dir first$
+dir next$
+exist
+dir$
+ldir/w
+dir/w
+ldir
+dir
+set dir
+load iff
+mask iff
+picture
+bload
+bsave
+pload
+save
+load
+dfree
+mkdir
+lof
+eof
+pof
+port
+open random
+open in
+open out
+open port
+append
+close
+parent
+rename
+kill
+drive
+field
+fsel$
+set sprite buffer
+sprite off
+sprite priority
+sprite update off
+sprite update on
+sprite update
+spritebob col
+sprite col
+set hardcol
+hardcol
+sprite base
+icon base
+sprite
+bob off
+bob update off
+bob update on
+bob update
+bob clear
+bob draw
+bobsprite col
+bob col
+col
+limit bob
+set bob
+bob
+get sprite palette
+get sprite
+get bob
+del sprite
+del bob
+del icon
+ins sprite
+ins bob
+ins icon
+get icon palette
+get icon
+put bob
+paste bob
+paste icon
+make mask
+no mask
+make icon mask
+no icon mask
+hot spot
+priority on
+priority off
+hide on
+hide
+show on
+show
+change mouse
+x mouse
+y mouse
+mouse key
+mouse click
+limit mouse
+unfreeze
+move x
+move y
+move off
+move on
+move freeze
+anim off
+anim on
+anim freeze
+anim
+movon
+chanan
+chanmv
+channel
+amreg
+amal on
+amal off
+amal freeze
+amalerr
+amal
+amplay
+synchro on
+synchro off
+synchro
+update off
+update on
+update every
+update
+x bob
+y bob
+x sprite
+y sprite
+reserve as work
+reserve as chip work
+reserve as data
+reserve as chip data
+erase
+list bank
+chip free
+fast free
+fill
+copy
+hunt
+poke
+loke
+peek
+deek
+leek
+bset
+bclr
+bchg
+btst
+ror.b
+ror.w
+ror.l
+rol.b
+rol.w
+rol.l
+areg
+dreg
+copper on
+copper off
+cop swap
+cop reset
+cop wait
+cop movel
+cop move
+cop logic
+prg first$
+prg next$
+psel$
+prun
+bgrab
+put
+get
+system
+multi wait
+i bob
+i sprite
+priority reverse on
+priority reverse off
+dev first$
+dev next$
+hrev block
+vrev block
+hrev
+vrev
+rev
+bank swap
+amos to front
+amos to back
+amos here
+amos lock
+amos unlock
+display height
+ntsc
+laced
+prg state
+command line$
+disc info$
+\\\\\\\\\\\\\\\/
+set accessory
+trap
+else if
+include
+array
+frame load
+frame play
+iff anim
+frame length
+frame skip
+frame param
+call editor
+ask editor
+erase temp
+erase all
+dialog box
+dialog open
+dialog close
+dialog run
+dialog
+vdialog
+vdialog$
+rdialog
+rdialog$
+edialog
+dialog clr
+dialog update
+dialog freeze
+dialog unfreeze
+poke$
+peek$
+resource bank
+resource$
+resource screen open
+resource unpack
+read text
+err$
+assign
+errtrap
+dev open
+dev close
+dev base
+dev do
+dev send
+dev abort
+dev check
+lib open
+lib close
+lib call
+lib base
+equ
+lvo
+struc
+struc$
+bstart
+blength
+bsend
+bank shrink
+prg under
+arexx open
+arexx close
+arexx exist
+arexx
+arexx$
+arexx wait
+arexx answer
+exec
+monitor
+screen mode
+kill editor
+set stack
+get bob palette
+set equate bank
+zdialog
+xor
+or
+and
+<>
+><
+<=
+=<
+>=
+=>
+=
+<
+>
++
+-
+mod
+*
+/
+^
+mubase
+vumeter
+voice
+music off
+music stop
+tempo
+music
+noise to
+boom
+shoot
+sam bank
+sam loop on
+sam loop off
+sample
+sam play
+sam raw
+bell
+play off
+play
+set wave
+del wave
+set envel
+mvolume
+volume
+wave
+led on
+led off
+say
+set talk
+sload
+sam swapped
+sam swap
+sam stop
+track stop
+track loop on
+track loop of
+track play
+track load
+mouth width
+mouth height
+mouth read
+talk stop
+talk misc
+ssave
+med load
+med play
+med stop
+med cont
+med midi on
+pack
+spack
+unpack
+request on
+request off
+request wb
+cmpcall
+comp options
+comp test on
+comp test off
+comp test
+compile
+comp err$
+comp load
+comp del
+comp here
+comp size
+squash
+unsquash
+ppsave
+ppload
+serial open
+serial close
+serial speed
+serial check
+serial send
+serial bits
+serial x
+serial buf
+serial parity
+serial get
+serial input$
+serial fast
+serial slow
+serial error
+serial out
+serial status
+serial base
+serial abort
+printer open
+printer close
+printer send
+printer out
+printer dump
+printer abort
+printer check
+printer online
+printer base
+printer error
+parallel open
+parallel close
+parallel send
+parallel out
+parallel abort
+parallel check
+parallel status
+parallel base
+parallel error
+parallel input$
+A=:
+A=not
+A=zone$
+A=every on
+A=doscall
+A=do
+A=end if
+A=step
+A=stop
+A=break off
+A=using
+A=right$
+A=bin$
+A=dim
+A=sgn
+A=sin
+A=sqr
+A=menu mouse on
+A=menu tline
+A=menu called
+A=screen display
+A=save iff
+A=def scroll
+A=lowres
+A=flash off
+A=fade
+A=circle
+A=text base
+A=hslider
+A=appear
+A=key state
+A=false
+A=timer
+A=clw
+A=border
+A=under on
+A=cright$
+A=cline
+A=xgr
+A=mouse zone
+A=dir/w
+A=pload
+A=open random
+A=drive
+A=spritebob col
+A=bob update on
+A=bob
+A=ins icon
+A=no icon mask
+A=x mouse
+A=move on
+A=channel
+A=synchro off
+A=y sprite
+A=fill
+A=bclr
+A=areg
+A=cop logic
+A=multi wait
+A=hrev
+A=display height
+A=else if
+A=call editor
+A=vdialog
+A=poke$
+A=errtrap
+A=lib close
+A=bsend
+A=arexx answer
+A=zdialog
+A==>
+A=^
+A=boom
+A=play off
+A=led off
+A=track loop of
+A=med load
+A=request off
+A=comp load
+A=serial close
+A=serial input$
+A=printer close
+A=parallel open
+A=parallel input$
+A$="Hello World"
+B$='single quotes'
+C#=1.5
+D#=0.1
+E#=100000.0
+F#=123456.78
+G#=0.00012
+H#=3.14159265
+I#=1E10
+J#=2.5E-8
+K#=-0.75
+A=$DFF180
+A=%10110
+A=-32768
+A=2147483647
+If A=10 and B$<>"x" Then Print "yes" Else Print "no"
+For I=1 To 10 : Print I*2+(3-1) : Next I
+LAB: Print A(3,4)
+Goto LAB
+100 Print "line"
+Gosub 100
+' a remark
+Rem another one
+Procedure THING[X,Y$]
+   Print X
+End Proc[A]
+THING[1,"two"]
+Dim Z(10),Y$(5)
+Data 1,2.5,"three"
+Do
+   If X>5
+      Exit
+   End If
+Loop
+X#=255.445
+X#=690446.845758
+X#=9223.2
+X#=7.76
+X#=518.53
+X#=0.0
+X#=0.54376
+X#=0.0
+X#=0.2795
+X#=0.0
+X#=0.0001
+X#=0.0
+X#=0.0
+X#=0.0
+X#=87.611893
+X#=0.000182
+X#=0.001
+X#=0.0002
+X#=0.0
+X#=0.0
+X#=3.383119
+X#=33789.686
+X#=0.0819
+X#=31579.3106
+X#=7.0
+X#=0.0
+X#=35764.4065
+X#=0.0
+X#=0.0
+X#=0.47
+X#=955.18
+X#=0.0
+X#=0.05125
+X#=0.0
+X#=748.398
+X#=0.0
+X#=0.00034
+X#=0.092
+X#=0.00924
+X#=0.0
+X#=0.0
+X#=1488.680446
+X#=0.01
+X#=4855.21635
+X#=92.4
+X#=0.001
+X#=0.0046
+X#=6E-06
+X#=0.0
+X#=0.000131
+X#=949.798563
+X#=413822.41
+X#=0.4
+X#=0.2948
+X#=852.25267
+X#=9.601313
+X#=31770.225
+X#=0.0
+X#=0.0
+X#=0.0001
+X#=0.018
+X#=0.00515
+X#=36.133
+X#=58748.4
+X#=305699.08294
+X#=66830.7545
+X#=0.007697
+X#=29385.205
+X#=1786.5
+X#=5.47
+X#=0.0672
+X#=0.008167
+X#=7976.259
+X#=0.006441
+X#=0.35
+X#=44978.407
+X#=0.05181
+X#=0.0
+X#=2.8
+X#=67085.8299
+X#=6E-05
+X#=66.5556
+X#=0.006237
+X#=0.0
+X#=0.0002
+X#=650.12
+X#=685957.231973
+X#=4186.1705
+X#=0.0
+X#=0.0
+X#=1.9
+X#=0.4653
+X#=6117.93951
+X#=0.0
+X#=0.0
+X#=0.866401
+X#=37.4
+X#=61.4
+X#=0.005
+X#=293.192
+X#=4E-05
+X#=5383.8567
+X#=0.0
+X#=477.03
+X#=0.0
+X#=9.5
+X#=0.05658
+X#=14.070048
+X#=375.8483
+X#=0.0005
+X#=37978.05
+X#=593.950497
+X#=0.005
+X#=0.0
+X#=9.3
+X#=0.237749
+X#=960.83
+X#=0.0
+X#=0.0132
+X#=27.3788
+Y#=-0.007
+Y#=-7229211.749711
+Y#=-98.713
+Y#=0.0
+Y#=108.540936
+Y#=-0.92
+Y#=4.069608
+Y#=-0.0
+Y#=-9E-05
+Y#=743.5
+Y#=0.5484189
+Y#=0.0
+Y#=-0.00059
+Y#=5.9E-06
+Y#=-0.0005
+Y#=-437631.2
+Y#=-0.0
+Y#=-0.8904213
+Y#=-0.0
+Y#=-1505493.0
+Y#=0.0
+Y#=0.0005287
+Y#=-0.0
+Y#=-0.0
+Y#=-8.30327
+Y#=0.8
+Y#=-2037.3035681
+Y#=-813.16
+Y#=-654.889614
+Y#=0.0
+Y#=110.1214391
+Y#=-0.007014
+Y#=0.0
+Y#=0.74
+Y#=-67.7
+Y#=4719914.252452
+Y#=44.1178618
+Y#=3754272.921
+Y#=-780.068
+Y#=-0.1
+Y#=972.143321
+Y#=-963266.76937
+Y#=-0.3
+Y#=-5.731
+Y#=-0.0
+Y#=0.0
+Y#=0.0
+Y#=561442.6667
+Y#=-533.8797777
+Y#=-50347.8
+Y#=-0.0
+Y#=0.92815
+Y#=-2540611.18426
+Y#=-2612.8
+Y#=-6578804.896
+Y#=-941251.38
+Y#=-0.0
+Y#=0.0
+Y#=-0.0008782
+Y#=-222.2
+Y#=0.093
+Y#=-71.871
+Y#=-7E-06
+Y#=11191.9
+Y#=-8.69
+Y#=407687.7767135
+Y#=-233998.25
+Y#=0.0032638
+Y#=194.5768
+Y#=-0.0
+Y#=5.8E-06
+Y#=0.0
+Y#=0.0005603
+Y#=-0.0001
+Y#=-8.6605
+Y#=-2E-05
+Y#=-0.00036
+Y#=-8668.3
+Y#=162.0336
+Y#=8.87074
+Y#=74248.0
+Y#=754.84727
+Y#=9E-06
+Y#=-0.0
+Y#=-8.0076
+Y#=-8791.063057
+Y#=-894.1
+Y#=-2.54
+Y#=-25753.91706
+Y#=0.0
+Y#=0.0
+Y#=-0.9062
+Y#=0.0
+Y#=-931778.12
+Y#=-0.0
+Y#=24.91995
+Y#=-5075.0434012
+Y#=-8.5E-06
+Y#=-3.5705
+Y#=0.1805
+Y#=0.0
+Y#=3.424737
+Y#=-0.0
+Y#=-0.0
+Y#=0.0
+Y#=-0.0
+Y#=0.0
+Y#=0.0
+Y#=-989056.89632
+Y#=0.0
+Y#=-493.5
+Y#=92.1403126
+Y#=-0.0017
+Y#=703.2793062
+Y#=-1E-06
+Y#=-0.0
+Y#=0.0600559
+Y#=1.0
+Y#=0.0075315
+Y#=-0.0811
+Y#=-505.634
+Y#=-0.001659
+Y#=0.78
+Y#=-0.0084
+Y#=-66.7794
+Y#=-0.0
+Y#=-0.0
+Y#=-65.9
+Y#=-62287.578
+Y#=3.2E-05
+Y#=-8.2817
+Y#=1990.220213
+Y#=-23027.5449
+Y#=0.0
+Y#=0.3395
+Y#=-54530.302
+Y#=527897.8472
+Y#=0.046969
+Y#=-99.36
+Y#=-0.0
+Y#=-0.0
+Y#=-1E-05
+Y#=0.648134
+Y#=0.67951
+Y#=0.0
+Y#=0.038
+Y#=-0.59603
+Y#=-635.1383358
+Y#=736.82
+Y#=-9811.0
+Y#=-44.296404
+Y#=0.5088924
+Y#=-0.01
+Y#=0.338733
+Y#=0.0
+Y#=-7066.596
+Y#=0.0
+Y#=-0.0
+Y#=15.713306
+Y#=901263.2
+Y#=-0.01
+Y#=0.0
+Y#=-0.0005668
+Y#=0.4
+Y#=7E-07
+Y#=4.313
+Y#=-878192.3745217
+Y#=-2.029
+Y#=0.00026
+Y#=-8E-05
+Y#=-0.083
+Y#=777047.4441
+Y#=9.38E-05
+Y#=623.26819
+Y#=-0.0
+Y#=-94379.8690193
+Y#=0.000173
+Y#=0.006646
+Y#=-0.0074
+Y#=-0.9278775
+Y#=5.5914
+Y#=0.0
+Y#=-7E-05
+Y#=4219.550818
+Y#=590.7573
+Y#=689999.38305
+Y#=-0.7
+Y#=0.92
+Y#=-4.289126
+Y#=-6382376.129023
+Y#=0.0
+Y#=92.855
+Y#=-492.5780837
+Y#=0.08992
+Y#=-0.000972
+Y#=-88.2691
+Y#=-3770288.4
+Y#=-0.0
+Y#=-0.0
+Y#=-0.0
+Y#=-6436.3385
+Y#=0.087242
+Y#=-30.36
+Y#=0.0
+Y#=0.0
+Y#=-0.0
+Y#=68051.6182
+Y#=-28.3875311
+Y#=0.0
+Y#=41163.9905
+Y#=0.0
+Y#=14.48434
+Y#=0.069226
+Y#=3248.647
+Y#=44.6195
+Y#=-93.176
+Y#=-0.004
+Y#=-12.7641
+Y#=0.0
+Y#=7608035.111265
+Y#=0.0004
+Y#=-4.808
+Y#=-869811.7436
+Y#=1690.42
+Y#=-8.7E-06
+Y#=0.0433
+Y#=-0.0001
+Y#=-0.01
+Y#=9.47
+Y#=0.0
+Y#=42.1
+Y#=0.0
+Y#=-0.0
+Y#=1239.89
+Y#=1E-05
+Y#=0.0
+Y#=0.72
+Y#=-6.038
+Y#=3.0658567
+Y#=5040.0
+Y#=95.8929519
+Y#=0.0
+Y#=6311.4325
+Y#=0.0
+Y#=5079243.299067
+Y#=-325628.965
+Y#=-67.47161
+Y#=-7004.431
+Y#=39.4699
+Y#=879.21521
+Y#=-0.0098
+Y#=4E-06
+Y#=93002.688
+Y#=0.0
+Y#=-9864566.796
+Y#=0.21976
+Y#=0.091
+Y#=5.5E-05
+Y#=96058.482404
+Y#=-3.6
+Y#=0.076275
+Y#=-0.0
+Y#=-488529.5
+Y#=217314.875
+Y#=-0.86
+Y#=-968698.6664
+Y#=-0.0
+Y#=-6713.5
+Y#=0.0
+Y#=5462958.018
+Y#=-0.0098224
+Y#=-89305.74
+Y#=-0.0
+Y#=0.0
+Y#=5194515.27
+Y#=-0.05
+Y#=-55411.585867
+Y#=94718.27
+Y#=-1.39
+Y#=-18396.428278
+Y#=-0.0005
+Y#=0.004
+Y#=97669.643389
+Y#=-0.0
+Y#=0.0
+Y#=-0.1
+Y#=0.617
+Y#=920592.383
+Y#=-0.073065
+Y#=0.06174
+Y#=0.0
+Y#=-0.08301
+Y#=-0.007187
+Y#=-5.58942
+Y#=1E-06
+Y#=-940.92708
+Y#=-0.0
+Y#=-0.0
+Y#=0.2237088
+Y#=0.0
