@@ -97,7 +97,7 @@ Each step is its own pull request, and is useful without the next.
    [Built](expressions.md).
 5. **Parse labels, procedures and loops.** [Built](structure.md).
 6. **Parse commands from the edition's table**, with the number and kind of
-   their arguments, instead of adding them one at a time.
+   their arguments, instead of adding them one at a time. [Designed](commands.md).
 
 Steps 4 to 6 change the parser's public types, so each needs a short design of
 its own first. Step 6 also needs a change to the rule that each command has its
