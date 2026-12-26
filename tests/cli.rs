@@ -77,12 +77,24 @@ fn cli_checks_the_same_perfect_ten_fragment_as_the_library()
 
 /// Runs `inspect` on a file holding `bytes`, which are written by hand here.
 fn inspect(name: &str, bytes: &[u8]) -> Result<std::process::Output, Box<dyn std::error::Error>> {
-    let path = std::env::temp_dir().join(format!("lang198x-amos-{}-{name}", std::process::id()));
+    run("inspect", name, bytes)
+}
+
+/// Runs a command that only reads a file, on one holding `bytes`.
+fn run(
+    subcommand: &str,
+    name: &str,
+    bytes: &[u8],
+) -> Result<std::process::Output, Box<dyn std::error::Error>> {
+    let path = std::env::temp_dir().join(format!(
+        "lang198x-amos-{}-{subcommand}-{name}",
+        std::process::id()
+    ));
     std::fs::write(&path, bytes)?;
-    let output = command().arg("inspect").arg(&path).output();
+    let output = command().arg(subcommand).arg(&path).output();
     let after = std::fs::read(&path);
     std::fs::remove_file(&path)?;
-    assert_eq!(after?, bytes, "inspect changed the file");
+    assert_eq!(after?, bytes, "{subcommand} changed the file");
     Ok(output?)
 }
 
@@ -121,5 +133,91 @@ fn inspect_refuses_what_it_cannot_split() -> Result<(), Box<dyn std::error::Erro
     let missing = command().args(["inspect", "no-such-file.AMOS"]).status()?;
     assert_eq!(missing.code(), Some(64));
     assert_eq!(command().arg("inspect").status()?.code(), Some(64));
+    Ok(())
+}
+
+/// A saved program holding `lines`, each without its length and end.
+fn saved(lines: &[&[u8]]) -> Result<Vec<u8>, std::num::TryFromIntError> {
+    let mut body = Vec::new();
+    for line in lines {
+        body.push(u8::try_from(line.len().div_ceil(2) + 2)?);
+        body.push(1);
+        body.extend_from_slice(line);
+        body.extend([0, 0]);
+    }
+    let length = u32::try_from(body.len())?.to_be_bytes();
+    Ok([b"AMOS Basic V1.3 ", &length[..], &body, b"AmBs\0\0"].concat())
+}
+
+const PRINT_HI: &[u8] = b"\x04\x76\0\x26\0\x02Hi";
+
+#[test]
+fn list_gives_text_that_check_can_read() -> Result<(), Box<dyn std::error::Error>> {
+    let listed = run("list", "text", &saved(&[PRINT_HI, PRINT_HI])?)?;
+    assert_eq!(listed.status.code(), Some(0));
+    assert!(listed.stderr.is_empty());
+    let text = String::from_utf8(listed.stdout)?;
+    assert_eq!(text, "Print \"Hi\"\nPrint \"Hi\"\n");
+    let program = lang198x_amos::parse(&text);
+    assert!(program.diagnostics.is_empty());
+    assert_eq!(program.statements.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn list_says_what_is_missing() -> Result<(), Box<dyn std::error::Error>> {
+    let extension = b"\0\x4E\x04\0\0\x06";
+    let accent = b"\x04\x76\0\x26\0\x02\xE9!";
+    let listed = run("list", "gaps", &saved(&[extension, extension, accent])?)?;
+    assert_eq!(listed.status.code(), Some(2));
+    assert_eq!(
+        String::from_utf8(listed.stdout)?
+            .lines()
+            .collect::<Vec<_>>(),
+        [
+            "[command $0006 of extension 4]",
+            "[command $0006 of extension 4]",
+            "Print \"\\xE9!\"",
+        ]
+    );
+    let notes = String::from_utf8(listed.stderr)?;
+    assert!(notes.contains("the listing is incomplete"), "{notes}");
+    assert!(
+        notes.contains("command $0006 of extension 4, 2 times"),
+        "{notes}"
+    );
+    assert!(notes.contains("text outside ASCII, once"), "{notes}");
+    Ok(())
+}
+
+#[test]
+fn list_leaves_a_locked_procedure_locked() -> Result<(), Box<dyn std::error::Error>> {
+    // `Procedure A`, marked as locked, then one scrambled line and `End Proc`.
+    let start = b"\x03\x76\0\0\0\x1A\0\0\xE0\0\0\x06\0\0\x02\x80a\0";
+    let bytes = saved(&[start, PRINT_HI, b"\x03\x90"])?;
+    let listed = run("list", "locked", &bytes)?;
+    let text = String::from_utf8(listed.stdout)?;
+    assert_eq!(listed.status.code(), Some(2), "{text}");
+    assert!(
+        text.contains("\n[the inside of a locked procedure]\nEnd Proc\n"),
+        "{text}"
+    );
+    assert!(!text.contains("Hi"), "{text}");
+    Ok(())
+}
+
+#[test]
+fn list_stops_at_damage_and_refuses_other_files() -> Result<(), Box<dyn std::error::Error>> {
+    let mut bytes = saved(&[PRINT_HI, PRINT_HI])?;
+    // The second line now claims to run past the end.
+    bytes[32] = 0xFF;
+    let damaged = run("list", "damaged", &bytes)?;
+    assert_eq!(damaged.status.code(), Some(1));
+    assert_eq!(damaged.stdout, b"Print \"Hi\"\n");
+    assert!(String::from_utf8(damaged.stderr)?.contains("stops early"));
+    let text = run("list", "other", b"Print \"Hello\"\n")?;
+    assert_eq!(text.status.code(), Some(1));
+    assert!(text.stdout.is_empty());
+    assert_eq!(command().arg("list").status()?.code(), Some(64));
     Ok(())
 }

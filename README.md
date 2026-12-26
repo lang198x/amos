@@ -42,8 +42,34 @@ in its own small Rust module under `src/instructions/`.
 
 ## Look inside a saved program
 
-AMOS saves programs as tokens, not text. `inspect` shows the parts of such a
-file. This command is newer than the 0.1.0 release, so run it from a source checkout:
+AMOS saves programs as tokens, not text. `list` shows one as text, and `inspect`
+shows the parts of the file. Both are newer than the 0.1.0 release, so run them
+from a source checkout:
+
+```sh
+cargo run -- list Example.AMOS
+```
+
+```text
+Print "Hello"
+Wait Key
+```
+
+The text is what AMOS Professional's editor shows. A program from an older
+edition should list the same way, but we have not yet compared one with text
+from that edition. If a part has no text, the listing marks its place, standard
+error says what is missing, and the command exits with 2. That happens with:
+
+- commands from extensions other than Music, Compact, Request, Compiler and
+  IOPorts;
+- procedures that are machine code, or that their author locked;
+- text outside plain ASCII, shown as `\xNN`. AMOS programs often use codes from
+  AMOS's own fonts, so no standard encoding is right.
+
+`list` does not check the program. To check a complete listing, save it to a
+file and use `check`.
+
+To see the parts:
 
 ```sh
 cargo run -- inspect Example.AMOS
@@ -56,8 +82,8 @@ program: 20..24, 4 bytes, tokens not read
 banks: 24..30, 6 bytes, not checked
 ```
 
-It reads one file and never changes it. It does not list or check the program.
-A file that is not an AMOS program, or that has been cut short, exits with 1.
+Neither command changes the file. A file that is not an AMOS program, or that is
+damaged or cut short, exits with 1.
 
 ## Highlight a listing
 

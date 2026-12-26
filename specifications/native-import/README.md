@@ -5,20 +5,26 @@ byte. Start with a file inspector, then connect complete text projections to
 the existing parser. Keep a native file's layout, readable text and language
 analysis as three distinct results. None proves that a program will run.
 
-The first of the [four stages](qualification.md) is built: Format198x's reader splits a file into
-its header, program and banks, and `lang198x-amos inspect` shows them. The rest
-is still a proposal. It follows the
+The first two of the [four stages](qualification.md) are built, except for the
+trials in AMOS itself. Format198x's reader splits a file into its header, program
+and banks, and lists the program. `lang198x-amos inspect` and `list` show the
+results. Analysis and an editor view are still proposals. This follows the
 [three-edition trials](../../corpus/editions/perfect-ten/README.md), which test
 typed text, and the earlier
 [Easy Save/Load trial](../../corpus/editions/save-load/easy/README.md).
 
 ## The useful first result
 
-A user supplies an existing native file and chooses a wire profile: the exact
-rules used to read its bytes. The inspector reports the header, body and bank
-ranges. Where the profile is qualified, it also shows a readable listing and
-maps that text back to the native byte ranges. It labels unresolved regions.
-It never overwrites the input.
+A user supplies an existing native file. The inspector reports the header, body
+and bank ranges. The lister shows readable text, and maps it back to the native
+byte ranges. It labels unresolved regions. Neither overwrites the input.
+
+We first proposed that the user choose a wire profile: the exact rules used to
+read the bytes. On 2026-12-25 we replaced that with **one table for every
+edition**, AMOS Professional's. It has every built-in code in the 616 different
+programs we tried, from Creator 1.1 to Professional 2.00. The
+[evidence](evidence.md#the-lister-and-real-programs) shows what that does and
+does not prove.
 
 The first source projections target the opening forms and Perfect 10 block.
 We must qualify saved examples from Creator 1.1, Easy 1.01 and Pro 2.00 before
@@ -75,5 +81,6 @@ conflict with the agreed boundary and is not proposed.
 - [Placement decision](https://github.com/format198x/format198x/blob/main/decisions/commodore-amiga-amos.md): kept in Format198x, with the reader.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
-The next step is a plan for reading the program's lines and tokens. Native writing, compilation, execution, bank decoding,
+The next step is the trial in AMOS itself: save programs we write as both tokens
+and text, and compare. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.

@@ -9,7 +9,7 @@ Use those trials as expected behavior, then qualify the file boundary separately
 | Stage | Deliverable | Required evidence |
 | --- | --- | --- |
 | 1: envelope | A small read-only reader and inspector, after the placement decision | Header/body/tail ranges, checked sizes, exact retention and failure controls. No claim of token or bank validity. |
-| 2: records | Explicit wire-profile token framing and listing segments | Opening programs and Perfect 10 saved by each claimed original revision; native listing/export comparison; exact profile/table bindings. |
+| 2: records | Token framing and listing segments, from one table for every edition | Opening programs and Perfect 10 saved by each claimed original revision; native listing/export comparison; exact table bindings. |
 | 3: analysis | Lang198x converts a complete qualified listing and calls its existing parser | Direct-text and imported-text AST/diagnostic agreement after accounting for source maps. Unknown or unmapped input blocks clean whole-file success. |
 | 4: editor | A read-only projected source view | The CLI path works first; file identity, errors and byte/source navigation survive the adapter. Separate design approval before adding editor behavior. |
 
