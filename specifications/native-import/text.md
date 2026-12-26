@@ -1,6 +1,7 @@
 # Design: text outside ASCII
 
-**Status:** accepted, 2026-12-26. Nothing here is built yet.
+**Status:** built, 2026-12-26, for version 0.7.0. [What we found](#what-we-found) is at
+the end.
 
 AMOS stores each character as one byte. We only give text for the plain ASCII ones,
 so a single `ç` in a comment makes a whole program "unsupported". It should not.
@@ -57,3 +58,24 @@ compare each character with Latin-1. If an edition shows something else for a co
 
 Drawing characters from AMOS's own fonts, other countries' character sets, and
 turning a listing back into a saved program.
+
+## What we found
+
+**All three editions show Latin-1 from `$A0` to `$FF`**, both in a running program and
+in the editor. [The trials](../../corpus/editions/text/README.md) have the pictures.
+
+`list` still shows two of those as `\xNN`, because a reader could miss them: `$A0`, a
+space that is not an ordinary one, and `$AD`, a hyphen that today's software often
+hides. Two private files have `$AD` in their comments.
+
+The private programs, checked as `pro`:
+
+| Result | Before | After |
+| --- | ---: | ---: |
+| Supported in full | 488 | 565 |
+| Unsupported | 109 | 32 |
+| Called invalid | 19 | 19 |
+| Damaged or not a program | 4 | 4 |
+
+The 32 have commands from extensions that we have no names for (19), procedures
+that are locked or are machine code (11), or a loop that crosses an `If` (2).

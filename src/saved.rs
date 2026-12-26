@@ -1,6 +1,6 @@
 //! `check` for a saved program: list it, then parse the listing.
 
-use crate::list::{Listing, OUTSIDE_ASCII};
+use crate::list::{Listing, SHOWN_AS_CODES};
 use lang198x_amos::ast::{SourceFile, View as _};
 use lang198x_amos::syntax::Parse;
 use lang198x_amos::{DiagnosticKind, Edition, ParseError, location, parse_saved};
@@ -80,15 +80,16 @@ pub fn check(listing: &Listing, edition: Edition, release: &str) -> Result<Repor
         let message = format!("not in {release}: {name}");
         report.add(Outcome::Wrong, message, 1, *at, listing.byte_at(*at));
     }
-    for (what, missing) in &listing.missing {
-        let message = if what == OUTSIDE_ASCII {
-            format!("unsupported: {what}")
-        } else {
-            format!("unsupported: no text for {what}")
-        };
+    // Any character can be in a string or a comment, however it is shown.
+    let gaps = listing.missing.iter();
+    let gaps = gaps.filter(|(what, _)| *what != SHOWN_AS_CODES);
+    let gaps = gaps.map(|(what, missing)| (format!("no text for {what}"), missing));
+    let misplaced = listing.misplaced.iter();
+    let misplaced = misplaced.map(|missing| ("text outside ASCII".to_owned(), missing));
+    for (message, missing) in gaps.chain(misplaced) {
         report.add(
             Outcome::Unsupported,
-            message,
+            format!("unsupported: {message}"),
             missing.count,
             missing.first,
             listing.byte_at(missing.first),

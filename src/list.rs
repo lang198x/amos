@@ -11,7 +11,7 @@ use std::{collections::BTreeMap, fmt::Write as _};
 const EXTENSION: [u8; 2] = [0, 0x4E];
 
 /// What `missing` calls bytes that are shown as `\xNN`.
-pub const OUTSIDE_ASCII: &str = "text outside ASCII";
+pub const SHOWN_AS_CODES: &str = "characters shown as \\xNN";
 
 /// A saved program as text, and what the text leaves out.
 #[derive(Default)]
@@ -19,6 +19,8 @@ pub struct Listing {
     pub text: String,
     /// What is missing, by name. If empty, the text is complete.
     pub missing: BTreeMap<String, Missing>,
+    /// Bytes outside ASCII that are not in a string or a comment.
+    pub misplaced: Option<Missing>,
     /// What each word of the text was saved as.
     pub words: Vec<Word>,
     /// Commands that the edition does not have, and where their text starts.
@@ -39,8 +41,8 @@ pub struct Missing {
 
 /// Lists the program in `bytes` as this edition's editor shows it.
 ///
-/// Text outside printable ASCII is shown as `\xNN`. Real programs use codes
-/// that belong to AMOS's own fonts, so no standard encoding is right for them.
+/// Text outside ASCII is shown as Latin-1, which is what the editors show. A
+/// byte that is not a visible character there is shown as `\xNN`.
 pub fn list(bytes: &[u8], edition: Edition) -> Result<Listing, ParseError> {
     let file = AmosFile::parse(bytes)?;
     let lister = Lister::default().for_edition(edition);
@@ -85,10 +87,16 @@ impl Listing {
             if let Some(byte) = source {
                 self.origins.push((start, byte));
             }
-            self.piece(piece, file);
-            if source.is_some() && piece.text().is_some() {
-                let token = tokens.find(|token| Some(token.offset()) == source);
-                self.word(start, token.map(|token| token.kind()));
+            let is_word = source.is_some() && piece.text().is_some();
+            let token = if is_word {
+                tokens.find(|token| Some(token.offset()) == source)
+            } else {
+                None
+            };
+            let kind = token.map(|token| token.kind());
+            self.piece(piece, kind, file);
+            if is_word {
+                self.word(start, kind);
             }
             if source.is_some() && source == next_absent {
                 next_absent = absent.next();
@@ -136,17 +144,27 @@ impl Listing {
         self.marked.binary_search(&self.line_start(at)).is_ok()
     }
 
-    fn piece(&mut self, piece: &Piece<'_>, file: &[u8]) {
+    fn piece(&mut self, piece: &Piece<'_>, kind: Option<TokenKind<'_>>, file: &[u8]) {
         let Some(text) = piece.text() else {
             let token = piece.source().and_then(|range| file.get(range));
             self.leave_out(&describe(token.unwrap_or_default()));
             return;
         };
+        let holds_text = matches!(
+            kind,
+            Some(TokenKind::Text { .. } | TokenKind::Remark { .. })
+        );
         for &byte in text {
-            if matches!(byte, b' '..=b'~') {
+            if !matches!(byte, b' '..=b'~') && !holds_text {
+                let first = self.text.len();
+                let misplaced = self.misplaced.get_or_insert(Missing { count: 0, first });
+                misplaced.count += 1;
+            }
+            if is_visible(byte) {
+                // Latin-1 has the same numbers as the start of Unicode.
                 self.text.push(char::from(byte));
             } else {
-                self.miss(OUTSIDE_ASCII);
+                self.miss(SHOWN_AS_CODES);
                 let _ = write!(self.text, "\\x{byte:02X}");
             }
         }
@@ -183,6 +201,12 @@ impl Listing {
         }
         notes
     }
+}
+
+/// Whether a byte is a character that can be seen in Latin-1. `$A0` is a space
+/// there, and `$AD` a hyphen that is often hidden, though AMOS shows it.
+fn is_visible(byte: u8) -> bool {
+    matches!(byte, b' '..=b'~' | 0xA1..=0xAC | 0xAE..=0xFF)
 }
 
 fn starts_with_digit(word: &str) -> bool {

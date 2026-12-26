@@ -1,0 +1,95 @@
+{
+ "date": "2026-12-26",
+ "scope": "What each edition shows for the bytes $40 to $FF when a program prints them, and for characters typed with Alt in its editor. Read from the captures.",
+ "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+ "programs": [
+  [
+   "Curs Off",
+   "For J=4 To 15",
+   "Print J;",
+   "For I=0 To 15",
+   "Print Chr$(32);Chr$(J*16+I);",
+   "Next I",
+   "Print",
+   "Next J",
+   "Wait Key"
+  ],
+  [
+   "A$=\"(the typed characters)\"",
+   "For I=1 To Len(A$)",
+   "Print Asc(Mid$(A$,I,1));",
+   "Next I",
+   "Print",
+   "Print A$",
+   "Wait Key"
+  ]
+ ],
+ "editions": {
+  "easy": {
+   "identity_record": "corpus/opening/profiles/easy-1.01.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "108c1bd8452bf1c910f2cbc17a4f7488d96696760d7faeaab7b7b42dd74a18e7",
+   "captures": {
+    "characters.png": "b8ad5ef67c438ed3b2ac24ff77d2a11089749e7728d47130132566d14fd4af50",
+    "editor.png": "31702cdd17bb6ff9da6c8883eeef5d15af5e5d8666dd8255ced10ac9a1badeb6",
+    "codes.png": "25f06572a80b5024bac52a756a8f54ef4a71818d9d17f22076dbdde496043b1a"
+   },
+   "typed_codes": [
+    190,
+    191,
+    189
+   ]
+  },
+  "creator": {
+   "identity_record": "corpus/opening/profiles/creator-1.1.json",
+   "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+   "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+   "runtime_media_sha256": "c9045afa08d662c9a2aebd648f613658d55572ced761af1a08b0fc7c8bff2247",
+   "captures": {
+    "characters.png": "d28377f66d6dfb88f488026c245a4158d173d7f9546b26a2ae8e1707cbcf4724",
+    "editor.png": "6666dddf77d24d9bb0ec4666b1dc67b61550d829b34521cedd5b9353b20920a2",
+    "codes.png": "da1c0fa9277577f99ec3e448657ffcad8535ac86618b0c75a6dc98d5b0417a0e"
+   },
+   "typed_codes": [
+    190,
+    191,
+    189
+   ]
+  },
+  "pro": {
+   "identity_record": "corpus/opening/profiles/pro-2.00.json",
+   "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
+   "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
+   "runtime_media_sha256": "7ffbfb5ed5c28869e323a2bff9a591ce519727be2e0dd66972a86ebfe7bcbfdc",
+   "captures": {
+    "characters.png": "fe8146f04d7eb626156cf6be26bb4249be71d9ac8398581815287aedf07688e6",
+    "editor.png": "b71eb302ea237d8142ca4fa84160e040fcaf5e2130a2cc11a557c04dda936160",
+    "codes.png": "31422be23279c6ba70a2dae7bbb8e613c48cd8a6a91517bf88956a5cc8157321"
+   },
+   "typed_codes": [
+    229,
+    176,
+    169,
+    174,
+    254,
+    164,
+    181,
+    161,
+    248,
+    182,
+    230,
+    223,
+    240,
+    163,
+    177,
+    215,
+    231,
+    170,
+    186,
+    173,
+    184
+   ]
+  }
+ }
+}

@@ -3,8 +3,7 @@
 The reader, lister and check follow this contract, with one change: the user
 chooses Easy AMOS, AMOS or AMOS Professional, and there is no other wire profile.
 The editions share one set of codes, and [Easy 1.01](../../corpus/editions/listing/easy/README.md)
-has two names of its own. The parts about encodings other than ASCII and about
-editor views are still a proposal.
+has two names of its own. The part about editor views is still a proposal.
 
 Keep the input bytes intact. Derived text is a view, not the original listing.
 Tokenisation may have changed spaces, command case or numeric spelling before
@@ -65,10 +64,10 @@ Retain header check/math flags without trusting them to prove program validity.
 ## Encoding and positions
 
 The codec returns stored text bytes and native ranges, plus known token text.
-Lang198x chooses an explicit conversion policy. Start with qualified ASCII
-examples; unqualified high bytes remain opaque with an encoding diagnostic.
-Do not silently use UTF-8, Latin-1, a guessed keymap or replacement characters.
-A future reversible encoding policy needs its own evidence and design.
+Lang198x reads them as Latin-1, because [all three editions show
+it](../../corpus/editions/text/README.md). A byte that is not a visible character
+there is shown as `\xNN`. Do not guess a keymap or use replacement characters.
+Turning a listing back into saved bytes needs its own evidence and design.
 
 Map each projected UTF-8 span to zero, one or several native spans. Expanded
 command words point back to their token bytes. Stored literal text points to
