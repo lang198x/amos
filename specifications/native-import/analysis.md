@@ -99,7 +99,7 @@ Each step is its own pull request, and is useful without the next.
 6. **Parse commands from the edition's table**, with the number and kind of
    their arguments, instead of adding them one at a time. [Built](commands.md).
 7. **Read text outside ASCII**, such as accents in comments and strings.
-   [Proposed](text.md).
+   [Designed](text.md).
 
 Steps 4 to 6 change the parser's public types, so each needs a short design of
 its own first.

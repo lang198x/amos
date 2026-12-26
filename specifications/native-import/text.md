@@ -1,6 +1,6 @@
 # Design: text outside ASCII
 
-**Status:** proposed, 2026-12-26. Nothing here is built yet.
+**Status:** accepted, 2026-12-26. Nothing here is built yet.
 
 AMOS stores each character as one byte. We only give text for the plain ASCII ones,
 so a single `ç` in a comment makes a whole program "unsupported". It should not.
@@ -43,8 +43,9 @@ compare each character with Latin-1. If an edition shows something else for a co
 
 - No change to the parser's public types, and no new dependencies.
 - The output of `list` changes, so the version would be 0.7.0.
-- A listing would be UTF-8 text that can hold more than ASCII. A tool that reads
-  Amiga text would need to convert it back.
+- A listing would hold more than ASCII. It is UTF-8, for today's editors and
+  terminals. AMOS does not know UTF-8, so text that goes back to an Amiga would
+  need to be turned into Latin-1 first.
 
 ## Order of work
 
