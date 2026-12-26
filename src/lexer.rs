@@ -27,14 +27,15 @@ pub(crate) fn lex(source: &str) -> (Vec<Token>, Vec<Diagnostic>) {
                 line_start = false;
                 TokenKind::Colon
             }
-            '"' => {
+            // At the start of a line, an apostrophe starts a comment instead.
+            quote @ ('"' | '\'') if quote == '"' || !line_start => {
                 let mut closed = false;
                 while let Some(next) = source[offset..].chars().next() {
                     if matches!(next, '\r' | '\n') {
                         break;
                     }
                     offset += next.len_utf8();
-                    if next == '"' {
+                    if next == quote {
                         closed = true;
                         break;
                     }
@@ -53,9 +54,6 @@ pub(crate) fn lex(source: &str) -> (Vec<Token>, Vec<Diagnostic>) {
                 }
             }
             '\'' => {
-                if !line_start {
-                    diagnostics.push(Diagnostic { kind: DiagnosticKind::Invalid, span: start..offset, message: "apostrophe comments must start a line; use : Rem for inline comments" });
-                }
                 while let Some(next) = source[offset..].chars().next() {
                     if matches!(next, '\r' | '\n') {
                         break;

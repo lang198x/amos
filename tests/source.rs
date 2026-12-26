@@ -27,6 +27,7 @@ fn comments_cannot_hide_strings_or_inline_errors() {
     let parsed = parse(" 'comment\nPrint \"Rem ' :\": Rem Print \"not code\"\nEnd");
     assert!(parsed.diagnostics.is_empty());
     assert_eq!(parsed.statements.len(), 2);
+    // After a colon, an apostrophe opens a string, and this one never closes.
     let invalid = parse("Print \"ok\": 'illegal inline comment\nEnd");
     assert!(
         invalid
@@ -34,7 +35,22 @@ fn comments_cannot_hide_strings_or_inline_errors() {
             .iter()
             .any(|d| d.kind == DiagnosticKind::Invalid)
     );
-    assert_eq!(invalid.statements.len(), 2);
+    assert_eq!(invalid.statements.len(), 3);
+}
+
+#[test]
+fn either_quote_can_hold_the_other() {
+    let source = "A$='\"'\nB$=\"'\"\nPrint ': Rem \"'\nEnd\n";
+    let parsed = parse(source);
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    assert_eq!(parsed.statements.len(), 4);
+    let strings: Vec<_> = parsed
+        .tokens
+        .iter()
+        .filter(|token| token.kind == TokenKind::String)
+        .map(|token| &source[token.span.clone()])
+        .collect();
+    assert_eq!(strings, ["'\"'", "\"'\"", "': Rem \"'"]);
 }
 
 #[test]
