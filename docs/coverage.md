@@ -56,6 +56,11 @@ place. An unsupported form is not, on that basis alone, invalid AMOS.
 with 0 when it can split the file, 1 when it cannot, and 64 when it cannot read
 it. A 0 says nothing about the program inside.
 
+`list` takes a saved program too. It exits with 0 when every part has text, 2
+when some part has none, 1 when the file is damaged or is not an AMOS program,
+and 64 when it cannot read it. A 0 does not mean that `check` supports the
+listing, or that the program runs.
+
 For `check`, a profile must be explicit. The only enabled CLI profile is
 `amos-pro-2.00-observed`. Unknown releases do not default to it. Separate native
 trials cover Cls and the Perfect 10 block in Creator 1.1, Easy 1.01 and Pro 2.00. They do not enable CLI profiles or
@@ -86,7 +91,8 @@ other than tab and line endings are rejected, even in strings and comments.
 
 Select each extra mode on purpose. BASIC strings stay opaque, including AMAL
 and Interface code stored in them. Only plain-text `.amos.txt` files select
-AMOS in the editor by default. Native `.AMOS` files need a decoder first.
+AMOS in the editor by default. For a native `.AMOS` file, make a listing first with
+`lang198x-amos list`.
 
 TextMate rules colour words and punctuation. They can colour invalid or
 unsupported code. They do not provide parser errors, resolve calls or qualify

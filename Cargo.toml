@@ -17,7 +17,7 @@ unwrap_used = "deny"
 expect_used = "deny"
 
 [dependencies]
-format198x-commodore-amiga-amos = "0.1.0"
+format198x-commodore-amiga-amos = "0.1.2"
 
 [dev-dependencies]
 proptest = "1.12.0"

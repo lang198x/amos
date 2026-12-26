@@ -1,4 +1,10 @@
-# Proposed read contract
+# Read contract
+
+The reader and lister follow this contract, with one change made on 2026-12-25:
+one token table serves every edition, so there is no wire profile to choose.
+Listings from editions other than Professional 2.00 stay unproven until each has
+passed its [trial](qualification.md). The parts about analysis are still a
+proposal.
 
 Keep the input bytes intact. Derived text is a view, not the original listing.
 Tokenisation may have changed spaces, command case or numeric spelling before
@@ -9,20 +15,18 @@ never stored. No write-back or byte-identical source round trip is promised.
 
 1. Read the envelope under explicit size limits. Retain the entire input and
    header, declared body range, and remaining bank/tail range.
-2. Select a qualified wire profile. Header family detection may suggest
-   candidates; it must not silently choose a runtime revision.
+2. Report the header family. It must not be read as a runtime revision.
 3. Walk records within those bounds. Retain token codes, raw payloads and native
-   ranges. Apply only the selected profile's known payload rules.
+   ranges. Apply only known payload rules.
 4. Build byte-linked listing segments for known tokens and stored text. Keep
    opaque segments where a safe interpretation is absent.
 5. In Lang198x, convert known text under the chosen encoding policy and compose
    its UTF-8 source map. Run the existing parser only on a complete projection,
    or on explicitly isolated known fragments with a whole-file incomplete result.
 
-A wire profile describes stored bytes. A language profile describes source
-analysis and observed compatibility. Their IDs and claims are distinct. The
-current Pro CLI profile does not automatically qualify a Pro file decoder.
-Unknown profile IDs must fail; no fallback to the latest Pro rules is allowed.
+The token table describes stored bytes. A language profile describes source
+analysis and observed compatibility. Their claims are distinct. The current Pro
+CLI profile does not automatically qualify the lister.
 
 ## Preserve unknowns without guessing boundaries
 

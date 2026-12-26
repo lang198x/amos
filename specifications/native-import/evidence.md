@@ -42,6 +42,19 @@ The earlier independent FS-UAE Save produced the same program bytes. That
 supports this one specimen. It does not qualify Pro headers, Creator revisions,
 extension records, non-ASCII text or banks with content.
 
+## The lister and real programs
+
+On 2026-12-25 we ran AMOS Professional's own lister, assembled from the pinned
+source, on an emulated 68000. Format198x's reader gave the same text for 77,467
+different lines from 616 programs. Nine others end in junk that AMOS lists as
+commands, and 548 use extensions with no table in that source. The
+[reader's decision record](https://github.com/format198x/format198x/blob/main/decisions/commodore-amiga-amos.md)
+has the details and says how to repeat it. The programs are not published.
+
+The programs came from Creator 1.1 to Professional 2.00. Every built-in code in
+them is in Professional's table. That does not prove that an older edition gave
+each code the same name, and running the lister alone is not a trial in AMOS.
+
 ## Unknowns to keep visible
 
 | Area | Evidence still needed |
