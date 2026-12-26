@@ -1,9 +1,8 @@
 use crate::Span;
 
-/// Lexical category; token text always comes from the original source range.
+/// What a token is, before it goes into the tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum TokenKind {
+pub(crate) enum TokenKind {
     Whitespace,
     Newline,
     Word,
@@ -16,9 +15,9 @@ pub enum TokenKind {
     InvalidControl,
 }
 
-/// A lossless token, including whitespace and comments.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Token {
-    pub kind: TokenKind,
-    pub span: Span,
+/// A token's kind, and its place in the source.
+#[derive(Debug)]
+pub(crate) struct Token {
+    pub(crate) kind: TokenKind,
+    pub(crate) span: Span,
 }

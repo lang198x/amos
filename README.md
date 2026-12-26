@@ -35,8 +35,9 @@ cargo clippy --all-targets -- -D warnings
 
 A successful result reports supported source structure. It does not establish
 native runtime compatibility. Unsupported statements, unresolved statement calls and
-unknown profiles cannot pass silently. The library exposes `parse` and `check`
-with typed statements, tokens and byte spans. Each implemented instruction lives
+unknown profiles cannot pass silently. The library exposes `parse` and `check`,
+which give a [lossless syntax tree](https://github.com/lang198x/syntax) and typed
+views of it. Each implemented instruction lives
 in its own small Rust module under `src/instructions/`.
 
 ## Read a saved program

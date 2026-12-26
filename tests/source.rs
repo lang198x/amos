@@ -1,72 +1,73 @@
-use lang198x_amos::{DiagnosticKind, TokenKind, location, parse};
+#[path = "support/invariants.rs"]
+mod invariants;
+
+use invariants::{parsed_contract, statements};
+use lang198x_amos::syntax::{Parse, SyntaxElement};
+use lang198x_amos::{DiagnosticKind, ParseError, kinds, location, parse};
+
+/// The text of each token of one kind.
+fn tokens(parse: &Parse, kind: lang198x_amos::syntax::SyntaxKind) -> Vec<String> {
+    let tokens = parse.tree().root().descendants();
+    tokens
+        .filter_map(SyntaxElement::into_token)
+        .filter(|token| token.kind() == kind)
+        .map(|token| token.text().to_owned())
+        .collect()
+}
 
 #[test]
-fn tokens_partition_the_original_bytes_including_trivia() {
+fn tokens_partition_the_original_bytes_including_trivia() -> Result<(), ParseError> {
     for source in [
         "",
         "\tCls 12\r\nPrint \"café: Rem '\" : Rem note\rEnd\n",
         "' comment\nPrint \"broken\nEnd\n",
         "Print \"a\\\"\n",
     ] {
-        let program = parse(source);
-        let mut next = 0;
-        let mut reconstructed = String::new();
-        for token in &program.tokens {
-            assert_eq!(token.span.start, next);
-            assert!(token.span.end > token.span.start);
-            reconstructed.push_str(&source[token.span.clone()]);
-            next = token.span.end;
-        }
-        assert_eq!(next, source.len());
-        assert_eq!(reconstructed, source);
+        parsed_contract(source, &parse(source)?);
     }
+    Ok(())
 }
 
 #[test]
-fn comments_cannot_hide_strings_or_inline_errors() {
-    let parsed = parse(" 'comment\nPrint \"Rem ' :\": Rem Print \"not code\"\nEnd");
-    assert!(parsed.diagnostics.is_empty());
-    assert_eq!(parsed.statements.len(), 2);
+fn comments_cannot_hide_strings_or_inline_errors() -> Result<(), ParseError> {
+    let parsed = parse(" 'comment\nPrint \"Rem ' :\": Rem Print \"not code\"\nEnd")?;
+    assert!(parsed.diagnostics().is_empty());
+    assert_eq!(statements(&parsed).len(), 2);
     // After a colon, an apostrophe opens a string, and this one never closes.
-    let invalid = parse("Print \"ok\": 'illegal inline comment\nEnd");
-    assert!(
-        invalid
-            .diagnostics
-            .iter()
-            .any(|d| d.kind == DiagnosticKind::Invalid)
-    );
-    assert_eq!(invalid.statements.len(), 3);
+    let invalid = parse("Print \"ok\": 'illegal inline comment\nEnd")?;
+    let mut found = invalid.diagnostics().iter();
+    assert!(found.any(|d| d.kind() == DiagnosticKind::Invalid));
+    assert_eq!(statements(&invalid).len(), 3);
+    Ok(())
 }
 
 #[test]
-fn either_quote_can_hold_the_other() {
-    let source = "A$='\"'\nB$=\"'\"\nPrint ': Rem \"'\nEnd\n";
-    let parsed = parse(source);
-    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
-    assert_eq!(parsed.statements.len(), 4);
-    let strings: Vec<_> = parsed
-        .tokens
-        .iter()
-        .filter(|token| token.kind == TokenKind::String)
-        .map(|token| &source[token.span.clone()])
-        .collect();
-    assert_eq!(strings, ["'\"'", "\"'\"", "': Rem \"'"]);
+fn either_quote_can_hold_the_other() -> Result<(), ParseError> {
+    let parsed = parse("A$='\"'\nB$=\"'\"\nPrint ': Rem \"'\nEnd\n")?;
+    assert_eq!(parsed.diagnostics(), []);
+    assert_eq!(statements(&parsed).len(), 4);
+    assert_eq!(
+        tokens(&parsed, kinds::STRING),
+        ["'\"'", "\"'\"", "': Rem \"'"]
+    );
+    Ok(())
 }
 
 #[test]
-fn string_closes_after_backslash_and_recovers_at_newline() {
-    let parsed = parse("Print \"a\\\"\nEnd\n");
-    assert!(parsed.diagnostics.is_empty());
-    let broken = parse("Print \"unfinished\nEnd\n");
-    assert_eq!(broken.diagnostics.len(), 1);
-    assert_eq!(broken.diagnostics[0].span, 6..17);
-    assert!(
-        broken
-            .tokens
-            .iter()
-            .any(|t| t.kind == TokenKind::UnterminatedString)
+fn string_closes_after_backslash_and_recovers_at_newline() -> Result<(), ParseError> {
+    assert_eq!(parse("Print \"a\\\"\nEnd\n")?.diagnostics(), []);
+    let broken = parse("Print \"unfinished\nEnd\n")?;
+    let [found] = broken.diagnostics() else {
+        panic!("one diagnostic")
+    };
+    let range = found.range();
+    assert_eq!((range.start().get(), range.end().get()), (6, 17));
+    assert_eq!(
+        tokens(&broken, kinds::UNTERMINATED_STRING),
+        ["\"unfinished"]
     );
-    assert_eq!(broken.statements.len(), 2);
+    assert_eq!(statements(&broken).len(), 2);
+    Ok(())
 }
 
 #[test]

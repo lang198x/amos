@@ -64,6 +64,7 @@ name = "lang198x-amos"
 version = "0.3.0"
 dependencies = [
  "format198x-commodore-amiga-amos",
+ "lang198x-syntax",
 ]
 
 [[package]]
@@ -73,6 +74,12 @@ dependencies = [
  "lang198x-amos",
  "libfuzzer-sys",
 ]
+
+[[package]]
+name = "lang198x-syntax"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f6dfc509f8f68d839e7bd6f095b2d02751926b922c409729033d0c7f4820af33"
 
 [[package]]
 name = "libc"

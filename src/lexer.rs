@@ -1,4 +1,6 @@
-use crate::{Diagnostic, DiagnosticKind, Token, TokenKind};
+use crate::DiagnosticKind;
+use crate::diagnostic::Diagnostic;
+use crate::token::{Token, TokenKind};
 
 pub(crate) fn lex(source: &str) -> (Vec<Token>, Vec<Diagnostic>) {
     let mut tokens = Vec::new();

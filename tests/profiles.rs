@@ -11,8 +11,8 @@ fn no_unknown_release_or_extension_silently_becomes_pro() {
                     extensions: &[]
                 }
             )
-            .status,
-            CheckStatus::UnknownCompatibility
+            .map(|checked| checked.status),
+            Ok(CheckStatus::UnknownCompatibility)
         );
     }
     assert_eq!(
@@ -23,8 +23,8 @@ fn no_unknown_release_or_extension_silently_becomes_pro() {
                 extensions: &["unqualified-extension"]
             }
         )
-        .status,
-        CheckStatus::UnknownCompatibility
+        .map(|checked| checked.status),
+        Ok(CheckStatus::UnknownCompatibility)
     );
 }
 
@@ -35,7 +35,10 @@ fn binary_controls_and_unfinished_strings_never_pass() {
         extensions: &[],
     };
     for source in ["AMOS Basic\0", "Print \"unfinished"] {
-        assert_eq!(check(source, &profile).status, CheckStatus::Invalid);
+        assert_eq!(
+            check(source, &profile).map(|checked| checked.status),
+            Ok(CheckStatus::Invalid)
+        );
     }
 }
 
@@ -46,9 +49,15 @@ fn hidden_controls_and_empty_colon_statements_cannot_pass() {
         extensions: &[],
     };
     for source in ["Print \"a\0b\"", "Rem note\0", "'note\0"] {
-        assert_eq!(check(source, &profile).status, CheckStatus::Invalid);
+        assert_eq!(
+            check(source, &profile).map(|checked| checked.status),
+            Ok(CheckStatus::Invalid)
+        );
     }
     for source in [":", ":End", "End::"] {
-        assert_eq!(check(source, &profile).status, CheckStatus::Unsupported);
+        assert_eq!(
+            check(source, &profile).map(|checked| checked.status),
+            Ok(CheckStatus::Unsupported)
+        );
     }
 }

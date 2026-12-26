@@ -1,7 +1,9 @@
 #[path = "support/invariants.rs"]
 mod invariants;
 
-use lang198x_amos::{StatementKind, parse};
+use invariants::statements;
+use lang198x_amos::ast::{Statement, View as _};
+use lang198x_amos::parse;
 use proptest::prelude::*;
 
 proptest! {
@@ -26,13 +28,14 @@ proptest! {
                     else { ["CLS", "PRINT", "WAIT", "KEY", "END"] };
         let source = format!("{gap}{}{gap}{colour}{newline}{}{gap}\"Hello: café\"{newline}{}{gap}{}{newline}{}{gap}",
                              words[0], words[1], words[2], words[3], words[4]);
-        let parsed = parse(&source);
-        prop_assert!(parsed.diagnostics.is_empty());
-        prop_assert_eq!(parsed.statements.len(), 4);
-        prop_assert!(matches!(parsed.statements[0].kind, StatementKind::Cls { .. }), "expected Cls");
-        prop_assert!(matches!(parsed.statements[1].kind, StatementKind::Print { .. }), "expected Print");
-        prop_assert!(matches!(parsed.statements[2].kind, StatementKind::WaitKey));
-        prop_assert!(matches!(parsed.statements[3].kind, StatementKind::End));
+        let parsed = parse(&source)?;
+        let found = statements(&parsed);
+        prop_assert!(parsed.diagnostics().is_empty());
+        prop_assert_eq!(found.len(), 4);
+        prop_assert!(matches!(found[0], Statement::Cls(_)), "expected Cls");
+        prop_assert!(matches!(found[1], Statement::Print(_)), "expected Print");
+        prop_assert!(matches!(found[2], Statement::WaitKey(_)));
+        prop_assert!(matches!(found[3], Statement::End(_)));
         invariants::source_contract(&source);
     }
 
@@ -44,14 +47,15 @@ proptest! {
         newline in prop::sample::select(vec!["\n", "\r", "\r\n"]),
     ) {
         let source = format!("If {name}=CAP{newline}{name}=-{value}{newline}MSG$=\"{message}\"{newline}End If{newline}End");
-        let parsed = parse(&source);
-        prop_assert!(parsed.diagnostics.is_empty());
-        prop_assert_eq!(parsed.statements.len(), 2);
-        let StatementKind::If { body, .. } = &parsed.statements[0].kind else {
+        let parsed = parse(&source)?;
+        let found = statements(&parsed);
+        prop_assert!(parsed.diagnostics().is_empty());
+        prop_assert_eq!(found.len(), 2);
+        let Statement::If(block) = &found[0] else {
             return Err(TestCaseError::fail("expected typed If"));
         };
-        prop_assert_eq!(body.len(), 2);
-        prop_assert!(matches!(parsed.statements[1].kind, StatementKind::End));
+        prop_assert_eq!(block.body().count(), 2);
+        prop_assert!(matches!(found[1], Statement::End(_)));
         invariants::source_contract(&source);
     }
 
@@ -63,20 +67,18 @@ proptest! {
     ) {
         let prefix = if broken_string { "Print \"" } else { "UnknownCall " };
         let source = format!("{prefix}{tail}{newline}End");
-        let parsed = parse(&source);
-        prop_assert!(!parsed.diagnostics.is_empty());
-        prop_assert!(matches!(parsed.statements.last().map(|s| &s.kind), Some(StatementKind::End)));
-        prop_assert_eq!(parsed.statements.last().map(|s| s.span.clone()), Some(source.len()-3..source.len()));
+        let parsed = parse(&source)?;
+        let found = statements(&parsed);
+        prop_assert!(!parsed.diagnostics().is_empty());
+        prop_assert!(matches!(found.last(), Some(Statement::End(_))));
+        prop_assert_eq!(found.last().map(|s| s.syntax().text_range().start().to_usize()), Some(source.len() - 3));
         invariants::source_contract(&source);
     }
 }
 
 #[test]
-fn contract_rejects_a_token_gap_and_a_broken_utf8_range() {
-    let mut gap = parse("Cls\nEnd");
-    gap.tokens[0].span.start = 1;
-    assert!(std::panic::catch_unwind(|| invariants::parsed_contract(&gap)).is_err());
-    let mut boundary = parse("Print \"é\"");
-    boundary.statements[0].span.end = 8;
-    assert!(std::panic::catch_unwind(|| invariants::parsed_contract(&boundary)).is_err());
+fn contract_rejects_a_tree_for_other_text() -> Result<(), lang198x_amos::ParseError> {
+    let parsed = parse("Cls\nEnd")?;
+    assert!(std::panic::catch_unwind(|| invariants::parsed_contract("Cls\rEnd", &parsed)).is_err());
+    Ok(())
 }

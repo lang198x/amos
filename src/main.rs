@@ -43,29 +43,32 @@ fn run() -> Result<ExitCode, String> {
     let source = fs::read_to_string(path).map_err(|error| {
         format!("{path}: cannot read UTF-8 text listing: {error}; native files need decoding")
     })?;
-    let checked = check(
-        &source,
-        &Profile {
-            id: profile,
-            extensions: &[],
-        },
-    );
-    for diagnostic in &checked.program.diagnostics {
-        let (line, column) =
-            location(&source, diagnostic.span.start).ok_or("invalid diagnostic source range")?;
-        let kind = match diagnostic.kind {
+    let selected = Profile {
+        id: profile,
+        extensions: &[],
+    };
+    let known = selected.is_known();
+    let checked = check(&source, &selected).map_err(|error| format!("{path}: {error}"))?;
+    for diagnostic in checked.parse.diagnostics() {
+        let start = diagnostic.range().start().to_usize();
+        let (line, column) = location(&source, start).ok_or("invalid diagnostic source range")?;
+        let kind = match diagnostic.kind() {
             DiagnosticKind::Invalid => "invalid",
             DiagnosticKind::Unsupported => "unsupported",
-            DiagnosticKind::UnknownProfile => "unknown-profile",
             _ => "unknown",
         };
-        eprintln!("{path}:{line}:{column}: {kind}: {}", diagnostic.message);
+        eprintln!("{path}:{line}:{column}: {kind}: {}", diagnostic.message());
+    }
+    if !known {
+        eprintln!(
+            "{path}:1:1: unknown-profile: release or extension configuration is not qualified"
+        );
     }
     match checked.status {
         CheckStatus::SupportedStructure => {
             println!(
                 "supported source structure: {} statements; profile {profile}; native compatibility not established by this check",
-                checked.program.statements.len()
+                saved::statements(&checked.parse)
             );
             Ok(ExitCode::SUCCESS)
         }
@@ -133,7 +136,7 @@ fn check_saved(path: &str, name: &str) -> Result<ExitCode, String> {
         eprintln!("{path}: damaged, so not checked: {error}");
         return Ok(ExitCode::from(1));
     }
-    let report = saved::check(&listing, release);
+    let report = saved::check(&listing, release).map_err(|error| format!("{path}: {error}"))?;
     eprint!("{}", report.describe(path, &listing.text));
     Ok(match report.outcome {
         Outcome::Supported => {

@@ -11,8 +11,8 @@ fn retained_native_inputs_have_independent_host_expectations() {
         include_str!("../corpus/probes/comments.amos.txt"),
     ] {
         assert_eq!(
-            check(source, &profile).status,
-            CheckStatus::SupportedStructure
+            check(source, &profile).map(|checked| checked.status),
+            Ok(CheckStatus::SupportedStructure)
         );
     }
     // Print 2 is natively accepted, unlike the two extra-argument probes.
@@ -22,6 +22,9 @@ fn retained_native_inputs_have_independent_host_expectations() {
         include_str!("../corpus/probes/end-argument.amos.txt"),
         include_str!("../corpus/probes/wait-argument.amos.txt"),
     ] {
-        assert_eq!(check(source, &profile).status, CheckStatus::Unsupported);
+        assert_eq!(
+            check(source, &profile).map(|checked| checked.status),
+            Ok(CheckStatus::Unsupported)
+        );
     }
 }
