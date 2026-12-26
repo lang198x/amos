@@ -85,5 +85,5 @@ conflict with the agreed boundary and is not proposed.
 - [Source bindings](sources.json): pinned files and line-range hashes.
 
 The next step is analysis of a listed program with the existing parser. The
-[plan](analysis.md) is proposed, not built. Native writing, compilation, execution, bank decoding,
+[plan](analysis.md) gives the steps. Native writing, compilation, execution, bank decoding,
 include loading and an LSP remain outside this import milestone.

@@ -1,6 +1,7 @@
 # Plan: check saved programs
 
-**Status:** proposed, 2026-12-26. Nothing here is built.
+**Status:** accepted, 2026-12-26. Steps 1 to 3 are under way. Steps 4 to 6 each need
+a design first.
 
 `lang198x-amos check` will read a program saved by AMOS, list it, and run the
 listing through the parser we already have. You will say which edition the
