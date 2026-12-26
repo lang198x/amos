@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "scope": "Two authored files, merged as text, then saved by AMOS Professional 2.00 both as a program and as text. Listing only: the lines need not form a program that runs. No claim for other editions or for extensions outside the lister's tables.",
+  "scope": "Three authored files, merged as text, then saved by AMOS Professional 2.00 both as a program and as text. Listing only: the lines need not form a program that runs. No claim for other editions or for extensions outside the lister's tables.",
   "identity_record": "corpus/opening/profiles/pro-2.00.json",
   "machine": "PAL A1200, 2 MiB chip RAM, no fast RAM",
   "kickstart_sha256": "6d43840d4099a74170ea0f0425b6257c3891ebcaa39c4d1840075a9ab22b5707",
@@ -29,7 +29,20 @@
       "identical_lines": 857,
       "marked_gaps": 130,
       "different_lines": 0
+    },
+    {
+      "case": "names",
+      "source": "../names.amos.txt",
+      "source_sha256": "f692c7327b6a723e8d55ef1c35daa4f8f6a2676a73ede0f555bf315ace326623",
+      "native_sha256": "dbd77933a184e49aa72db805647cf846a35e74c7cf038bac8198c0fa262a6ba6",
+      "native_text_sha256": "394d9ca58883b3366bcac59d8139be1817b0ae87591f83656f8552ad57b50823",
+      "lines": 13,
+      "identical_lines": 13,
+      "marked_gaps": 0,
+      "different_lines": 0,
+      "lister": "lang198x-amos 0.2.2, with format198x-commodore-amiga-amos 0.1.4"
     }
   ],
-  "loaded_capture_sha256": "7e948250e10a3c4e85d7804e99e6ba8dce5f232ed54f5daa4219d535d5677ea0"
+  "loaded_capture_sha256": "7e948250e10a3c4e85d7804e99e6ba8dce5f232ed54f5daa4219d535d5677ea0",
+  "names_capture_sha256": "d7db2bbadf44b29aaaf38d0eb182fde73182bc29da42c74ea4cde4922a22e107"
 }

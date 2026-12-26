@@ -2,8 +2,8 @@
 
 The reader and lister follow this contract, with one change made on 2026-12-25:
 one token table serves every edition, so there is no wire profile to choose.
-Listings from editions other than Professional 2.00 stay unproven until each has
-passed its [trial](qualification.md). The parts about analysis are still a
+That table is Professional's. The trials found the same names in Creator 1.1, and
+two that differ in [Easy 1.01](../../corpus/editions/listing/easy/README.md). The parts about analysis are still a
 proposal.
 
 Keep the input bytes intact. Derived text is a view, not the original listing.

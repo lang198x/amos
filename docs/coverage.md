@@ -5,7 +5,7 @@ parser to inspect the small set of forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.2.1; the table below describes current source,
+four grammars. Rust is 0.2.2; the table below describes current source,
 including the [Perfect 10 block](../decisions/perfect-ten-parser-slice.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 

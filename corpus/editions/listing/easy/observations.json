@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-26",
+  "scope": "Two authored files, merged as text, then saved by Easy AMOS 1.01 both as a program and as text. Listing only: the lines need not form a program that runs. No claim for other editions or for extensions outside the lister's tables.",
+  "identity_record": "corpus/opening/profiles/easy-1.01.json",
+  "machine": "PAL A500 with A501; 512 KiB chip and 512 KiB slow RAM",
+  "kickstart_sha256": "ee05862d8102a08436ac4056da7d549db31625c7d47b24dfb7b3c9a5c113ca53",
+  "runtime_media_sha256": "108c1bd8452bf1c910f2cbc17a4f7488d96696760d7faeaab7b7b42dd74a18e7",
+  "media_note": "A different installed copy from the identity record's. Of its 36 files, 35 are identical to the recorded ones. The EasyAMOS program is the same size but not the same bytes, and we have not established why.",
+  "emulator_sha256": "af1e114db98b07d08ec37e28275a851d7f5e6a904f111e409d40c74aa774fe4e",
+  "lister": "lang198x-amos 0.2.2, with format198x-commodore-amiga-amos 0.1.4",
+  "cases": [
+    {
+      "case": "single",
+      "source": "../pro/single.amos.txt",
+      "source_sha256": "cb1a8def190086f70d538c01bfb8070f98b92d933864ff443b1b22ebffb8d387",
+      "native_sha256": "71bdd525d78fcb9c8e44c6a1c6ae6d320909842c6a52d43c7997d39c2526b5f9",
+      "native_text_sha256": "b33646680a96d25653f7861d82b32f54052732a5696823ca7f3da2477cb19e85",
+      "lines": 1286,
+      "identical_lines": 1285,
+      "marked_gaps": 0,
+      "different_lines": 1,
+      "differences": [
+        {
+          "line": 620,
+          "easy": "Get Bob Palette ",
+          "listing": "Get Sprite Palette "
+        }
+      ]
+    },
+    {
+      "case": "names",
+      "source": "../names.amos.txt",
+      "source_sha256": "f692c7327b6a723e8d55ef1c35daa4f8f6a2676a73ede0f555bf315ace326623",
+      "native_sha256": "302a111ff66dc7f76ff610119df32f3bfd6ed3bb67afa93396e920b81eba6c3e",
+      "native_text_sha256": "75e5df2c5cc0d94a903ea47da399aa465a8fae9d1ef9395f4791b5bc57583905",
+      "lines": 13,
+      "identical_lines": 10,
+      "marked_gaps": 0,
+      "different_lines": 3,
+      "differences": [
+        {
+          "line": 8,
+          "easy": "Get Bob Palette ",
+          "listing": "Get Sprite Palette "
+        },
+        {
+          "line": 10,
+          "easy": "Get Bob Palette 3",
+          "listing": "Get Sprite Palette 3"
+        },
+        {
+          "line": 12,
+          "easy": "Tutor ",
+          "listing": "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\/ "
+        }
+      ]
+    }
+  ],
+  "names_capture_sha256": "b985d3a0f5f332f64b6c83e9b5d8de90b8e411aba7c72264cf29c919315e10ee"
+}
