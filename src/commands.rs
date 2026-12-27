@@ -188,6 +188,14 @@ impl Command {
         }
     }
 
+    /// The usual slot of the extension that has it, if one does.
+    pub(crate) const fn extension(self) -> Option<u8> {
+        match self.slot {
+            0 => None,
+            slot => Some(slot),
+        }
+    }
+
     fn parameters(self) -> &'static str {
         parameters(self.slot, self.code).unwrap_or_default()
     }
@@ -269,6 +277,15 @@ impl Commands {
         let later = Edition::AmosPro.commands();
         let later = later.filter(|command| !edition.has_command(command.code));
         Self::build(edition, edition.commands().chain(later), OTHER_EXTENSIONS)
+    }
+
+    /// Every name and its command, with AMOS's own before those of extensions
+    /// that start with the same letter.
+    pub(crate) fn iter(&self) -> impl Iterator<Item = (&'static str, Command)> {
+        self.operators
+            .iter()
+            .chain(self.words.iter().flatten())
+            .copied()
     }
 
     /// Whether `Min` and `Max` can compare strings.

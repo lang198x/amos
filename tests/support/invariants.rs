@@ -3,7 +3,7 @@
 
 use lang198x_amos::ast::{SourceFile, Statement, View};
 use lang198x_amos::syntax::{Parse, SyntaxElement, SyntaxKind, SyntaxToken};
-use lang198x_amos::{Edition, Profile, Word, WordKind, check, kinds, parse, parse_saved};
+use lang198x_amos::{Edition, Profile, Word, WordKind, check, kinds, parse, parse_saved, value_at};
 
 /// The program's statements. Those inside a block belong to the block.
 pub fn statements(parse: &Parse) -> Vec<Statement> {
@@ -65,11 +65,35 @@ pub fn words(parse: &Parse) -> Vec<Word> {
     words.map(word).collect()
 }
 
+/// The place that `value_at` gives must be in the source, and must fit its command.
+fn value_contract(source: &str, offset: usize) {
+    let Some(found) = value_at(source, Edition::AmosPro, offset) else {
+        return;
+    };
+    assert!(offset <= source.len(), "nothing is after the source");
+    assert!(found.name().end <= offset, "a value comes after the name");
+    assert!(
+        source
+            .get(found.name())
+            .is_some_and(|name| !name.is_empty())
+    );
+    if let Some(signature) = found.signature() {
+        let values = found.signatures()[signature].values().len();
+        assert!(
+            found.index() < values.max(1),
+            "the signature has this value"
+        );
+    }
+}
+
 pub fn source_contract(source: &str) {
     let Ok(first) = parse(source, Edition::AmosPro) else {
         panic!("the source is short")
     };
     parsed_contract(source, &first);
+    for offset in [0, source.len() / 2, source.len(), source.len() + 1] {
+        value_contract(source, offset);
+    }
     assert_eq!(
         Ok(&first),
         parse(source, Edition::AmosPro).as_ref(),
