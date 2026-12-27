@@ -14,6 +14,8 @@ mod lexer;
 mod location;
 mod parser;
 mod profile;
+mod value_at;
+mod vocabulary;
 
 use std::fmt;
 
@@ -30,6 +32,8 @@ pub use lang198x_syntax as syntax;
 pub use lang198x_syntax::DiagnosticKind;
 pub use location::location;
 pub use profile::{CheckStatus, Checked, Profile, check};
+pub use value_at::{ValueAt, value_at};
+pub use vocabulary::{CommandInfo, Separator, Signature, Usage, ValueType, commands};
 
 /// Half-open UTF-8 byte range in the unmodified input.
 type Span = std::ops::Range<usize>;

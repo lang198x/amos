@@ -17,11 +17,11 @@ manual sources and original-runtime observations.
 
 ## Check a listing
 
-The Rust parser preview is version **0.8.0**, separate from the highlighting
+The Rust parser preview is version **0.9.0**, separate from the highlighting
 packages. With stable Rust 1.98 or later, install its CLI with
-`cargo install lang198x-amos --version 0.8.0 --locked`, or add
-`lang198x-amos = "0.8.0"` to your Rust dependencies. See the
-[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.8.0.md)
+`cargo install lang198x-amos --version 0.9.0 --locked`, or add
+`lang198x-amos = "0.9.0"` to your Rust dependencies. See the
+[Rust preview notes](https://github.com/lang198x/amos/blob/main/docs/releases/rust-0.9.0.md)
 for what is new, the supported syntax and the limits.
 
 From a source checkout:
@@ -37,7 +37,10 @@ A successful result reports supported source structure. It does not establish
 native runtime compatibility. Unsupported statements, unresolved statement calls and
 unknown profiles cannot pass silently. The library exposes `parse` and `check`,
 which give a [lossless syntax tree](https://github.com/lang198x/syntax) and typed
-views of it. Each implemented instruction lives
+views of it. For editors, `commands` lists an edition's commands and the values that
+each one takes, and `value_at` says which value a place in the text is in.
+[Lang198x LSP](https://github.com/lang198x/lsp) is a language server that uses this
+library. Each implemented instruction lives
 in its own small Rust module under `src/instructions/`.
 
 ## Read a saved program

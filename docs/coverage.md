@@ -5,7 +5,7 @@ parser to inspect the forms below. Colour, parsed structure and
 native execution answer different questions.
 
 The npm preview is 0.3.0. The public editor preview is 0.3.1 and uses the same
-four grammars. Rust is 0.8.0; the table below describes current source,
+four grammars. Rust is 0.9.0; the table below describes current source,
 including [commands from AMOS's own table](../specifications/native-import/commands.md).
 See [release evidence](releases/0.3.0.md) for the published assets.
 
