@@ -51,6 +51,30 @@ This describes an intended boundary between versions. It does not list all
 changed commands or prove that we can import a native file. Agreement on the
 opening forms cannot qualify every Creator program for Professional.
 
+## Command tables
+
+Each editor has a table of its commands, with the type of each value they take. We
+compared the tables of Creator 1.1 and Easy 1.01 with the one in Professional 2.00,
+code by code.
+
+| | Creator 1.1 | Easy 1.01 |
+| --- | --- | --- |
+| Entries with the same code and name as Professional | 633 | 655 |
+| Of those, entries that take or give different values | 19 | 19 |
+
+The same 19 entries differ in both: `Param#`, `Str$`, `Sgn`, `Abs`, `Int`, `Pi#` and
+the 13 functions from `Sin` to `Exp`. In each, one table says whole number where the
+other says decimal. AMOS converts between those itself, so `check` treats them alike
+and the difference does not change what it accepts.
+
+Easy gives other names to three codes: two are `Get Bob Palette` where Professional
+has `Get Sprite Palette`, and one is `Tutor`. The counts include operators and
+punctuation. Easy's table came from its program file, and Creator's from the memory
+of its running editor.
+
+The tables do not cover commands with their own rules, such as `Input`. The
+[trials of commands](../../corpus/editions/commands/README.md) do.
+
 ## Perfect 10 block
 
 The [bounded block trials](../../corpus/editions/perfect-ten/README.md) run the

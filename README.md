@@ -11,7 +11,7 @@ states the tested scope and remaining limits.
 This is a bounded implementation. It builds an abstract syntax tree (AST),
 which groups source into parts such as assignments and conditions. It keeps
 every source token and its byte range. It can list the program in a native
-`.AMOS` file as text. It does not write native files, compile programs or provide an LSP server. [Coverage](docs/coverage.md) names the
+`.AMOS` file as text. It does not write native files or compile programs. [Coverage](docs/coverage.md) names the
 supported forms and result meanings; [provenance](docs/provenance.md) records
 manual sources and original-runtime observations.
 
