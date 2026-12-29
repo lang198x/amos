@@ -27,4 +27,5 @@ A successful check says that the parser knows the program's structure. It does n
 show that the program runs. Property tests and fuzzing check that no source is lost;
 they cannot replace trials in the original software.
 
-Blitz is the next language.
+Blitz, the next language, is now read by
+[`lang198x-blitz`](https://github.com/lang198x/blitz).
